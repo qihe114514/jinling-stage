@@ -7,34 +7,79 @@
 #boot button{background:#e4d2b8;color:#211916;border:0;padding:12px 22px;border-radius:3px;font:inherit;cursor:pointer}
 #boot a{display:block;color:#b2a79a;font-size:12px;margin:20px auto 0;cursor:pointer;width:fit-content}
 </style>
-<section id="boot"><div><small>元旦演出　／　双声朗读版</small><h1>金陵十三钗</h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在准备舞台画面与声音…</p><button hidden id="begin">进入黑场候场</button><a href="credits.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
+<section id="boot"><div><small>元旦演出　／　双声朗读版</small><h1>金陵十三钗</h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
 <script>
 const boot=document.getElementById('boot'),bar=document.getElementById('bar'),info=document.getElementById('info'),begin=document.getElementById('begin');
 (async()=>{
 const manifest={"score.bin": 10460141, "scene-a.bin": 10675849, "scene-b.bin": 9680185, "film-1.bin": 16000000, "film-2.bin": 16000000, "film-3.bin": 14329146},sizes=[122403, 129291, 180165, 46329146, 892017, 1240606, 994923, 917247, 1122770, 1301834, 1175635, 1191322, 1191928, 2748771, 2793394, 2915645, 2218039, 2021912, 2360731, 2822033, 2475509],total=Object.values(manifest).reduce((a,b)=>a+b,0);
-let loaded=0;
-async function load(name){
- const r=await fetch('./'+name);if(!r.ok)throw Error(name+' '+r.status);
- const chunks=[];let bytes=0;
- if(r.body&&r.body.getReader){
-  const reader=r.body.getReader();
-  for(;;){const {value,done}=await reader.read();if(done)break;
-   chunks.push(value);bytes+=value.length;loaded+=value.length;bar.value=loaded/total*100;
-   info.textContent='正在加载演出素材　'+(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
-  }
- }else{const b=await r.blob();chunks.push(b);bytes=b.size;loaded+=bytes}
- if(bytes!==manifest[name])throw Error(name);
- return new Blob(chunks)
+
+const allFiles={},jobs={},done=new Set(),failed=new Set(),plates=[],partial={};
+let intro=false,waiting=null;
+function progress(){
+ const bytes=Object.values(partial).reduce((a,b)=>a+b,0);
+ bar.value=100*bytes/(intro?total:sizes[4]+sizes[19]);
+ info.textContent=intro?(done.size===10?'全部素材已就绪':('序幕已就绪 · 后台加载 '+(bytes/1e6).toFixed(1)+' / 77.1 MB'+(failed.size?' · 部分素材待重试':''))):'正在加载序幕　'+(bytes/1e6).toFixed(1)+' / 3.7 MB';
 }
-const [score,front,back,...parts]=await Promise.all(Object.keys(manifest).map(load));
-function unpack(blob,lens,type){
- let at=0;return lens.map(n=>{const file=blob.slice(at,at+n,type);at+=n;return URL.createObjectURL(file)})
+async function read(name,offset,len){
+ const id=name+offset;
+ if(allFiles[name]){partial[id]=len;progress();return allFiles[name].slice(offset,offset+len)}
+ const ctl=new AbortController();let timer;
+ function reset(){clearTimeout(timer);timer=setTimeout(()=>ctl.abort(),30000)}
+ reset();
+ try{
+ const r=await fetch('./'+name,{signal:ctl.signal,headers:len===manifest[name]?{}:{Range:'bytes='+offset+'-'+(offset+len-1)}});
+ if(!r.ok)throw Error(name+' '+r.status);
+ const reader=r.body.getReader(),chunks=[];let got=0;
+ for(;;){const {value,done}=await reader.read();if(done)break;
+ reset();chunks.push(value);got+=value.length;partial[id]=Math.min(len,got);progress()}
+ const file=new Blob(chunks);
+ if(file.size===manifest[name]){allFiles[name]=file;return file.slice(offset,offset+len)}
+ if(r.status!==206||got!==len)throw Error(name);return file
+ }finally{clearTimeout(timer)}
 }
-const music=unpack(score,sizes.slice(0,3).concat(sizes.slice(4,13)),'audio/mp4');
-const bridgeData=music.slice(0,3),scoreData=music.slice(3);scoreData.splice(7,0,null);
-const videoData=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
-const backgrounds=unpack(new Blob([front,back]),sizes.slice(13),'image/png');
-bar.value=100;info.textContent='正在准备舞台画面…';
+const sum=arr=>arr.reduce((a,b)=>a+b,0);
+async function src(i){
+ let start=i>=17?17:i>=13?13:0;
+ let name=start===17?'scene-b.bin':start===13?'scene-a.bin':'score.bin';
+ let offset=sum(sizes.slice(start,i))-(start===0&&i>3?sizes[3]:0);
+ let blob=await read(name,offset,sizes[i]);
+ return URL.createObjectURL(blob.slice(0,blob.size,i>=13?'image/png':'audio/mp4'))
+}
+async function picture(i){
+ if(plates[i]?.naturalWidth)return;
+ const img=new Image();img.src=await src(13+i);await img.decode();plates[i]=img;
+}
+async function audio(el,n){if(!el.src)el.src=await src(n)}
+const pieces=[];
+async function fill(k){
+ if(k===0)await Promise.all([picture(6),audio(tracks[0],4)]);
+ else if(k===7){
+ for(let i=1;i<=3;i++){let name='film-'+i+'.bin';if(!pieces[i-1])pieces[i-1]=await read(name,0,manifest[name])}
+ film.src=URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}));
+ }else{
+ let tasks=[audio(tracks[k],k<7?k+4:k+3)];
+ if(k===1)tasks.push(picture(0),picture(1),audio(bridgePlayers[0],0));
+ if(k===2)tasks.push(picture(1),picture(2),audio(bridgePlayers[1],1));
+ if(k===3||k===4)tasks.push(picture(3));
+ if(k===5)tasks.push(picture(4),audio(bridgePlayers[2],2));
+ if(k===6)tasks.push(picture(1),picture(5));
+ if(k>=8)tasks.push(picture(7));
+ await Promise.all(tasks);if(k===1||k===6)prepareNight()
+ }
+}
+function ensure(k){
+ if(done.has(k))return Promise.resolve(true);
+ if(jobs[k])return jobs[k];
+ failed.delete(k);
+ return jobs[k]=(async()=>{
+ for(let attempt=0;attempt<3;attempt++){
+ try{await fill(k);done.add(k);progress();return true}
+ catch(e){console.warn('分段加载重试',k,e);await new Promise(r=>setTimeout(r,800*(attempt+1)))}
+ }
+ failed.add(k);delete jobs[k];progress();return false
+ })()
+}
+function section(i){return i<0?0:i<=2?1:i<=4?2:i===5?3:i===6?4:i<=8?5:i<=13?6:i===14?7:i===15?8:9}
 // All scenic coordinates are measured on the 1672 x 941 plate.
 const W=1672,H=941,TAU=Math.PI*2, {sin,cos,exp,abs,pow,min,max,floor,sqrt}=Math;
 const cap=x=>max(0,min(1,x)), ease=x=>(x=cap(x),x*x*(3-2*x)), ramp=(t,a,b)=>ease((t-a)/(b-a));
@@ -157,9 +202,11 @@ let cue=-2,began=0,previous=null,span=0,black=false,mutedAt=-10,ready=false;
 const since=(now)=>max(0,now-began);
 function prepare(){
  smoke=texture(144,[9,14,22],true,1.04);ash=texture(128,[206,187,150],true,.84);cloud=texture(384,[111,136,170],false,1.28);
+ resize();ready=true;
+}
+function prepareNight(){
  night=layer(W,H);let g=night.getContext('2d');g.drawImage(plates[1],1354,257,236,604,0,0,310,655);
  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(153,193,225,.83)';g.fillRect(0,0,310,655);
- resize();ready=true;
 }
 // Perspective of an arched pair of oak leaves turning about vertical hinges.
 function aperture(){c.beginPath();c.moveTo(1331,870);c.lineTo(1331,430);c.bezierCurveTo(1331,334,1411,265,1472,241);c.bezierCurveTo(1534,265,1614,334,1614,430);c.lineTo(1614,870);c.closePath()}
@@ -359,7 +406,7 @@ let gardenStart=0;
 
 function localMedia(url){return url}
 const bridgeKeys=[2,4,8],bridgeTimes=[6.95, 6.67, 8.3];
-const bridgePlayers=bridgeData.map(x=>new Audio(localMedia(x,'audio/mp4')));
+const bridgePlayers=[0,1,2].map(()=>new Audio());
 const bridgeGains=[];let activeVoice=-1,automatic=true;
 function stopVoice(){
  if(activeVoice<0)return;
@@ -380,8 +427,8 @@ function narrate(){
 }
 function autoVoice(){automatic=!automatic;if(!automatic)stopVoice();updatePanel()}
 const film=document.createElement('video');
-film.playsInline=true;film.preload='auto';film.src=localMedia(videoData,'video/mp4');
-const tracks=scoreData.map((v,i)=>{if(!v)return film;let a=new Audio(localMedia(v,'audio/mp4'));a.loop=i!==0;a.preload='auto';return a});
+film.playsInline=true;film.preload='auto';
+const tracks=Array.from({length:10},(v,i)=>{if(i===7)return film;let a=new Audio();a.loop=i!==0;a.preload='auto';return a});
 let song=-1,duck=false,issue='',outs=[],started=false;
 function route(){
  if(started||!ac)return;
@@ -510,6 +557,11 @@ function jump(i,replay=false,manual=true){
  if(!ready||i< -2||i>=cues.length||(!replay&&cue===i))return;
  let stamp=now();
  if(stamp-lastMove<.22&&!replay)return;
+ const k=section(i);
+ if(i!==-2&&!done.has(k)){
+ waiting=k;ensure(k);return
+ }
+ waiting=null;
  lastMove=stamp;
  let old=cue;stopVoice();
  span=0;previous=null;
@@ -614,6 +666,9 @@ function mirror(){
  if(cue===9)pEl('hint').textContent='《秦淮景》现场唱时按 V 收掉配乐，唱完再按 V。按空格叩门。';
  if(activeVoice>=0)pEl('hint').textContent='幕间旁白还剩 '+Math.max(0,bridgeTimes[activeVoice]-bridgePlayers[activeVoice].currentTime).toFixed(1)+' 秒　·　N 停止　·　空格切换并结束朗读';
  if(issue)pEl('hint').textContent=issue;
+ if(waiting!==null)pEl('hint').textContent=done.has(waiting)?'素材已就绪，请再次切换':failed.has(waiting)?'下载失败，请再次切换重试':'正在加载目标场景，请稍后再次切换';
+ pEl('clock').title=info.textContent;
+ pEl('clock').textContent+=' · '+(done.size===10?'已载齐':Math.floor(bar.value)+'%');
  pEl('live').getContext('2d').drawImage(screen,0,0,640,360)
  }catch{panel=null}
 }
@@ -634,10 +689,10 @@ function start(){
 }
 
 
-const plates=backgrounds.map(src=>{const image=new Image();image.src=src;return image});
-await Promise.all(plates.map(img=>img.decode()));
-if(film.error||tracks.some(t=>t.error))throw Error('请使用支持 MP4 的浏览器');
-bar.hidden=true;info.innerHTML='素材已加载　·　点击下方按钮开启声音<br>候场后按空格开始序幕，手机向左滑动前进';
+if(!await ensure(0))throw Error('序幕下载失败');
+intro=true;progress();
+begin.textContent='进入黑场候场 · 空格开演';
+(async()=>{for(const k of [1,2,3,4,5,6,8,9,7])await ensure(k)})();
 begin.hidden=false;
 function enter(e){
  if(e.type==='keydown'&&e.key!==' '&&e.key!=='Enter')return;
