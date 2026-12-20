@@ -96,7 +96,7 @@ async function picture(i){
 }
 async function audio(el,n){if(!el.src)el.src=await src(n)}
 const pieces=[];
-async function fill(k){
+async function fetchSection(k){
  if(k===0)await Promise.all([picture(6),audio(tracks[0],4)]);
  else if(k===7){
  for(let i=1;i<=3;i++){let name='film-'+i+'.bin';if(!pieces[i-1])pieces[i-1]=await read(name,0,manifest[name])}
@@ -118,7 +118,7 @@ function ensure(k){
  failed.delete(k);
  return jobs[k]=(async()=>{
  for(let attempt=0;attempt<3;attempt++){
- try{await fill(k);done.add(k);progress();return true}
+ try{await fetchSection(k);done.add(k);progress();return true}
  catch(e){console.warn('分段加载重试',k,e);await new Promise(r=>setTimeout(r,800*(attempt+1)))}
  }
  failed.add(k);delete jobs[k];progress();return false
