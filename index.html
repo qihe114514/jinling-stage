@@ -11,14 +11,14 @@
 <script>
 const boot=document.getElementById('boot'),bar=document.getElementById('bar'),info=document.getElementById('info'),begin=document.getElementById('begin');
 (async()=>{
-const manifest={"score.bin": 10460141, "scene-a.bin": 10675849, "scene-b.bin": 9680185, "film-1.bin": 16000000, "film-2.bin": 16000000, "film-3.bin": 14329146},sizes=[122403, 129291, 180165, 46329146, 892017, 1240606, 994923, 917247, 1122770, 1301834, 1175635, 1191322, 1191928, 2748771, 2793394, 2915645, 2218039, 2021912, 2360731, 2822033, 2475509],total=Object.values(manifest).reduce((a,b)=>a+b,0);
+const manifest={"qinhuai.mp3":1628412,"score.bin": 10460141, "scene-a.bin": 10675849, "scene-b.bin": 9680185, "film-1.bin": 16000000, "film-2.bin": 16000000, "film-3.bin": 14329146},sizes=[122403, 129291, 180165, 46329146, 892017, 1240606, 994923, 917247, 1122770, 1301834, 1175635, 1191322, 1191928, 2748771, 2793394, 2915645, 2218039, 2021912, 2360731, 2822033, 2475509],total=Object.values(manifest).reduce((a,b)=>a+b,0)-sizes[11];
 
 const allFiles={},jobs={},done=new Set(),failed=new Set(),plates=[],partial={};
 let intro=false,waiting=null;
 function progress(){
  const bytes=Object.values(partial).reduce((a,b)=>a+b,0);
  bar.value=100*bytes/(intro?total:sizes[4]+sizes[19]);
- info.textContent=intro?(done.size===10?'全部素材已就绪':('序幕已就绪 · 后台加载 '+(bytes/1e6).toFixed(1)+' / 77.1 MB'+(failed.size?' · 部分素材待重试':''))):'正在加载序幕　'+(bytes/1e6).toFixed(1)+' / 3.7 MB';
+ info.textContent=intro?(done.size===10?'全部素材已就绪 · 走秀《秦淮景》':('序幕已就绪 · 后台加载 '+(bytes/1e6).toFixed(1)+' / 77.6 MB'+(failed.size?' · 部分素材待重试':''))):'正在加载序幕　'+(bytes/1e6).toFixed(1)+' / 3.7 MB';
 }
 async function read(name,offset,len){
  const id=name+offset;
@@ -57,7 +57,7 @@ async function fill(k){
  for(let i=1;i<=3;i++){let name='film-'+i+'.bin';if(!pieces[i-1])pieces[i-1]=await read(name,0,manifest[name])}
  film.src=URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}));
  }else{
- let tasks=[audio(tracks[k],k<7?k+4:k+3)];
+ let tasks=[k===8?read('qinhuai.mp3',0,manifest['qinhuai.mp3']).then(b=>{tracks[8].src=URL.createObjectURL(b.slice(0,b.size,'audio/mpeg'))}):audio(tracks[k],k<7?k+4:k+3)];
  if(k===1)tasks.push(picture(0),picture(1),audio(bridgePlayers[0],0));
  if(k===2)tasks.push(picture(1),picture(2),audio(bridgePlayers[1],1));
  if(k===3||k===4)tasks.push(picture(3));
@@ -377,7 +377,7 @@ function dawn(t,u){
  air(t,.43,846,490,733,450,true,open*.65);
  if(cue===13)wash('#000000',dying)
 }
-cues.push(['追忆','你听见了吗','烛光熄灭后按空格。历史短片 80 秒，片尾保持黑场。'],['走秀','海棠花林','演员在后排站定后按空格起拍。走秀曲每轮 48 秒。'],['谢幕','全员返场','全体上场。候齐后再按空格鞠躬。'],['谢幕','鞠躬致意','全员站定，按下后片名和致谢浮现。'],['退场','花落 · 收光','鞠躬后按下，音乐与画面用 6 秒渐隐。'])
+cues.push(['追忆','你听见了吗','烛光熄灭后按空格。历史短片 80 秒，片尾保持黑场。'],['走秀','海棠花林','后排站定按空格播放《秦淮景》（艺伎齐唱）· 陈其钢，约 1 分 42 秒。'],['谢幕','全员返场','全体上场。候齐后再按空格鞠躬。'],['谢幕','鞠躬致意','全员站定，按下后片名和致谢浮现。'],['退场','花落 · 收光','鞠躬后按下，音乐与画面用 6 秒渐隐。'])
 function garden(t,u){
  let v=t-gardenStart,light=cue===15?0:cue===16?ramp(u,0,3):1;
  c.drawImage(plates[7],0,0,W,H);
@@ -662,7 +662,7 @@ function mirror(){
  let s=floor(since(now()));pEl('clock').textContent=pad(floor(s/60))+':'+pad(s%60);
  if(cue===-1){pEl('hint').textContent=s<36?'序幕剩余 '+(36-s)+' 秒。结束后自动保持黑场。按空格可跳过。':'序幕已结束。等演员就位，按空格淡入教堂。'}
  if(cue===14)pEl('hint').textContent=film.ended?'短片已结束。等演员就位，空格开始走秀。':'短片剩余 '+Math.ceil(80-film.currentTime)+' 秒，播完保持黑场。';
- if(cue===15){let beats=floor(tracks[8].currentTime/.75);pEl('hint').textContent='第 '+(floor(beats/8)+1)+' 个八拍 · 第 '+(beats%8+1)+' 拍　'+['定姿','前行','前行','亮相','转身','回走','回走','回身定格'][floor(beats/8)%8]+'　空格切全员返场'}
+ if(cue===15){let a=tracks[8],v=floor(a.currentTime);pEl('hint').textContent='《秦淮景》艺伎齐唱 · 陈其钢　'+pad(floor(v/60))+':'+pad(v%60)+' / 01:42　循环播放，空格切全员返场'}
  if(cue===9)pEl('hint').textContent='《秦淮景》现场唱时按 V 收掉配乐，唱完再按 V。按空格叩门。';
  if(activeVoice>=0)pEl('hint').textContent='幕间旁白还剩 '+Math.max(0,bridgeTimes[activeVoice]-bridgePlayers[activeVoice].currentTime).toFixed(1)+' 秒　·　N 停止　·　空格切换并结束朗读';
  if(issue)pEl('hint').textContent=issue;
