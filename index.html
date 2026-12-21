@@ -41,7 +41,7 @@ body.mobile *{box-sizing:border-box;cursor:auto}
 <div class="group"><button id="auto">自动旁白</button><button id="voice">重读旁白</button><button data-cue="-2">回到候场</button></div>
 </div></div>
 <div id="foot"><button id="retry" hidden>重试</button><div><span id="filmLabel">短片 0%</span><progress aria-label="短片下载" max="100" value="0" id="filmBar"></progress></div><div style="flex:1.6"><span id="totalLabel">总下载 0%</span><progress aria-label="总下载" max="100" value="0" id="totalBar"></progress></div></div>
-<section id="boot"><div><small>元旦演出　／　双声朗读版 · MiniMax HD</small><h1>金陵十三钗</h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits-hd.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
+<section id="boot"><div><small>元旦演出　／　双声朗读版 · MiniMax HD · 剧场版 12</small><h1>金陵十三钗</h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits-hd.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
 <script>
 const el=id=>document.getElementById(id),mobileMode=new URLSearchParams(location.search).get('mode');
 const phone=mobileMode==='preview'||(mobileMode!=='stage'&&(/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse) and (max-width: 900px)').matches||innerWidth<600)&&Math.min(innerWidth,innerHeight)<900);
@@ -234,7 +234,7 @@ function opening(u){
  wash('#000',1-ramp(u,3,8)*(1-ramp(u,15.3,19)))
  }
  if(u>19){
- rooftop(u,u);wash('#010409',.27+.51*ramp(u,26,30));wash('#000',1-ramp(u,19,21.6)*(1-ramp(u,32,36)))
+ if(plates[3])rooftop(u,u);else c.drawImage(plates[6],0,0,W,H);wash('#010409',.27+.51*ramp(u,26,30));wash('#000',1-ramp(u,19,21.6)*(1-ramp(u,32,36)))
  }
  function line(str,x,y,size,at,end,spacing=3,center=false,color='#fff7e8',duration=1.5){
  if(u<=at||u>=end)return;
@@ -332,7 +332,7 @@ function dusk(t,u){
  glow(275,295,53,62,'#ffc763',.33+.2*f);
  let p=cap(open+.015*f+.045*ripple);
  // A board beneath the stairs pitches out from its top edge.
- let base=869-p*15;
+ let base=869-p*34;
  if(p>.003){
  let grad=c.createLinearGradient(0,base-3,0,870);grad.addColorStop(0,'#ad5420');grad.addColorStop(.9,'#ffdc85');grad.addColorStop(1,'#ffe5ba');
  path([[0,base],[228,base],[230,870],[0,871]]);fill(grad,p);
@@ -345,7 +345,7 @@ function dusk(t,u){
  if(shock>=0){
  let pulse=exp(-6*shock);
  glow(971,350,624,475,'#ffa967',pulse*.61);
- for(let i=0;i<32;i++){let s=shock-i%8*.045;if(s<=0)continue;
+ for(let i=0;i<72;i++){let s=shock-i%8*.045;if(s<=0)continue;
  let y=182+(i%7)*44+70*s*s;
  c.fillStyle=i%3?'#a39478':'#615241';c.globalAlpha=.68*(1-ramp(s,.8,2.2));c.fillRect(375+(i*91)%897+sin(i*19)*18*s,y,i%4+1,2+i%4)}
  c.globalAlpha=1;
@@ -360,7 +360,7 @@ function morning(t,u){
  let breeze=.5+.5*sin(.38*t);
  ray(1509,-73,239+27*breeze,808,54,124,'#dfebfd',.145+.04*breeze);
  ray(1647,10,500,787,16,93,'#e4f4ff',.09);
- door(plates[2],p,false,t);
+ door(plates[2],p,false,t);if(cue===3)intrusion(u,p);
  wash('#0a1829',.12+.085*(1-p)+.07*slam);
  if(cue===4){let relight=ramp(u,2.4,3.4);glow(804,735,370,320,'#ffa14f',relight*(.11+.027*flare(t)))}
  air(t,.63,946,435,781,423,true,slam);
@@ -370,7 +370,7 @@ const wisps=Array.from({length:24},()=>[rand(),rand(),rand()]);
 function rooftop(t,u){
  c.drawImage(plates[3],0,0,W,H);
  let hold=cue===6?ramp(u,.1,4.5):0,gust=cue===6?ramp(u,0,2):0;
- let v=t+gust*2.5;
+ let v=t+gust*4.3;
  c.save();
  // Cloud layers soften into the skyline and stop at the church buttress.
  c.beginPath();c.moveTo(270,0);c.lineTo(1672,0);c.lineTo(1672,460);c.lineTo(1230,509);c.lineTo(800,475);c.lineTo(550,501);c.lineTo(226,483);c.lineTo(235,150);c.closePath();c.clip();
@@ -394,12 +394,85 @@ function rooftop(t,u){
  let flash=cue===6?sin(min(1,u/1.7)*Math.PI):0;
  glow(68,510,101,167,'#ef963d',max(0,.19+.07*flare(t)-.2*flash));
  glow(305,771,358,257,'#fea357',(.11+.036*flare(t))*(1-.9*flash));
- for(let i=0;i<28;i++){
- let x=(i*397+v*(55+21*(i%3))+gust*190)%W,y=428+(i*137)%462+17*sin(v*.62+i);
- c.globalAlpha=.13+.1*sin(t+i);c.fillStyle='#cad7dd';c.fillRect(x,y,1.6+i%3,.87)
+ for(let i=0;i<54;i++){
+ let x=(i*397+v*(66+27*(i%3))+gust*290)%W,y=428+(i*137)%462+17*sin(v*.62+i);
+ c.globalAlpha=.13+.1*sin(t+i);c.fillStyle='#cad7dd';c.fillRect(x,y,2+i%3+gust*8,1.36)
  }
  c.globalAlpha=1;wash('#020715',hold*.19);
 }
+const blows=[.08,.82,1.68],snuffs=[.24,1.04,1.89,2.96];
+function altar(t,u,last=false){
+ 
+ let fall=last?1:0;
+ c.save();
+ c.translate(816,894);
+ glow(0,0,403,43,'#000000',.8,'source-over');
+ function metal(x,y,w,h){
+ const g=c.createLinearGradient(x-w/2,y,x+w/2,y);
+ ['#21110c','#9e6133','#ffcf86','#693f23','#231410','#b67641'].forEach((v,i)=>g.addColorStop(i/5,v));
+ c.fillStyle=g;c.fillRect(x-w/2,y,w,h)
+ }
+ if(!last){
+ c.globalAlpha=.99*(1-fall);
+ for(let x of [-204,204]){c.fillStyle='#29150c';c.fillRect(x-11,-86,22,88);c.fillStyle='#7f4927';c.fillRect(x-7,-86,3,86);metal(x,-12,27,7)}
+ metal(0,-95,553,9);c.fillStyle='#492511';c.fillRect(-270,-86,540,21);c.fillStyle='#7b482e';c.fillRect(-264,-69,528,2);
+ c.globalAlpha=1
+ }
+ for(let j of (last?[4]:[0,1,2,3,4])){
+ let x=[-219,218,-112,105,0][j],age=j===4?(cue===13?u-.22:-1):(cue===8?u-snuffs[j]:-1);
+ let lit=1-ramp(age,0,.23),fl=flare(t+j*7),h=[69,58,91,74,95][j];
+ c.save();c.translate(x,j===4?-95*(1-fall): -95);
+ if(j!==4&&fall===1){c.restore();continue}
+ let strength=lit*(1+.14*fl)*(cue===11?.63:1);
+ glow(0,-h-69,202,232,'#ff8727',strength*.43);
+ glow(0,2,85,10,'#ffb34c',strength*.58);
+ c.save();c.globalAlpha=.23+.77*lit;
+ metal(0,-6,57,6);metal(0,-12,41,6);metal(0,-44,10,35);metal(0,-28,17,5);metal(0,-48,44,7);
+ let wax=c.createLinearGradient(-12,0,12,0);
+ ['#8e5633','#fff1be','#d9a871','#744426'].forEach((v,i)=>wax.addColorStop(i/3,v));
+ c.fillStyle=wax;c.fillRect(-11,-48-h,22,h);
+ c.fillStyle='#ffe3a4';c.beginPath();c.ellipse(0,-48-h,11,3,0,0,TAU);c.fill();
+ c.fillStyle='#341608';c.fillRect(-1,-56-h,2,9);c.restore();
+ if(j===4)glow(0,21+95*(1-fall),15,29,'#ffa04b',.42*strength*fall);
+ c.translate(0,-54-h);
+ if(lit>0){
+ glow(0,-15,58,69,'#ff9626',.85*strength);
+ c.save();c.scale(1,lit*(1+.18*fl));c.transform(1,0,.16*fl+.68*ramp(age,-.11,.19),1,0,0);
+ c.beginPath();c.moveTo(0,-36);c.bezierCurveTo(-22,5,13,13,7,-12);c.quadraticCurveTo(3,-23,0,-36);fill('#ffb336',lit);
+ glow(0,-11,10,21,'#fffede',lit);glow(0,-9,7,17,'#ffffff',lit);c.restore()
+ }
+ if(age>0&&age<2.7)for(let n=0;n<28;n++){
+ let z=age-n*.027;if(z<0)continue;
+ glow(-32*z+12*sin(z*7+t+n*.08),-65*z,5+10*z,9+13*z,'#ced1da',.08*(1-ramp(z,.15,1.96)))
+ }
+ c.restore()
+ }
+ c.restore()
+}
+function debris(s,k){
+ if(s<0||s>2.5)return;
+ c.save();c.globalAlpha=.32*exp(-1.6*s);c.drawImage(ash,1200-55*s,144+133*s,478+90*s,223+s*90);
+ for(let i=0;i<49;i++){
+ let z=s-(i%9)*.023;if(z<0)continue;
+ let x=1470+sin(i*73+k)*170,y=173+abs(x-1470)*.61+z*(40+i%7*9)+198*z*z;
+ c.globalAlpha=(.48+.2*k)*(1-ramp(z,.44,1.75));c.fillStyle=i%3?'#dbd4bf':'#554d48';c.fillRect(x-46*z+11*sin(i+z*6),y,1+i%4,1+i%5)
+ }c.restore()
+}
+function intrusion(u,p){
+ if(!p)return;
+ c.save();
+ let g=c.createLinearGradient(1472,864,1444,950);g.addColorStop(0,'#fffad6');g.addColorStop(1,'#f7e8be22');
+ path([[1470-94*p,866],[1470+94*p,866],[1510,945],[502,945]]);fill(g,.55*p);
+ for(let j=0;j<3;j++){
+ let z=u-1.22-j*.91;if(z<=0)continue;
+ let a=ramp(z,0,.48)*(1-ramp(z,1.2,2.34))*p;
+ for(let d of [-1,1]){
+ let x=1470+34*d+24*sin(j*3),end=x-386-270*z+90*d+66*cos(5.61*z)*d;
+ for(let n=-3;n<=3;n++){path([[x-19+n,865],[x+20+n,865],[end+96+n*10,945],[end-106+n*10,945]]);fill('#060811',.23*a)}
+ }
+ }c.restore()
+}
+
 function candle(t,u){
  let d=cue===8?ramp(u,0,3.9):0;
  let f=flare(t)+.23*sin(24*t),x=816+10*f,y=664+5*sin(7*t);
@@ -412,15 +485,21 @@ function candle(t,u){
  glow(x,y,485-285*d,430-d*240,'#ff903b',.204+.06*f-.05*d);
  glow(x-5,y-25,207-117*d,176-86*d,'#ffbf58',.163+.069*f-.04*d);
  glow(x,908,318-158*d,108,'#e99236',(.19+.05*f)*(1-.7*d));
- air(t,.46,x,y,417-d*198,368-d*150)
+ altar(t,u);air(t,.46,x,y,417-d*198,368-d*150)
 }
 function dawn(t,u){
  const open=cue===11?ramp(u,.1,2.27):cue===12?1-ramp(u,.1,1.58):0;
- let knock=0;
- if(cue===10)for(let k of [.08,.77,1.49])if(u>k)knock+=exp(-6*(u-k))*sin(32*(u-k));
+ let knock=0,flash=0;
+ if(cue===10)blows.forEach((at,k)=>{let z=u-at;if(z>=0){knock+=(.7+.25*k)*exp(-7*z)*sin(41*z);flash+=(.7+.25*k)*exp(-9*z)}});
  c.drawImage(plates[5],0,0,W,H);
  if(knock!==0){
- c.save();aperture();c.clip();c.drawImage(plates[5],4.3*knock,1.75*knock,W,H);c.restore();
+ c.save();aperture();c.clip();for(let side of [-1,1]){
+ c.save();c.beginPath();c.rect(side<0?1320:1472,207,side<0?152:156,674);c.clip();
+ c.drawImage(plates[5],side*15*knock,5*knock,W,H);c.restore()
+ }
+ c.fillStyle='#c7e5ff';c.globalAlpha=cap(flash);c.fillRect(1472-7*flash,243,14*flash,626);c.restore();
+ ray(1472,447,952,942,6,155,'#accfff',flash*.44);glow(1472,654,176,371,'#b8dcff',flash*.59);
+ blows.forEach((at,k)=>debris(u-at,k));
  glow(1472,526,5,287,'#d2efff',abs(knock)*.75)
  }
  let dying=cue===13?ramp(u,.15,2.25):0;
@@ -433,7 +512,7 @@ function dawn(t,u){
  let tremble=cue===13?sin(min(1,u/.45)*Math.PI)*.32:0;
  glow(802+6*flare(t),691,258,253,'#ffa240',(.15+.026*flare(t)+tremble)*(1-dying)*(1-open*.91));
  air(t,.43,846,490,733,450,true,open*.65);
- if(cue===13)wash('#000000',dying)
+ altar(t,u,true);if(cue===13)wash('#000000',dying)
 }
 cues.push(['追忆','你听见了吗','烛光熄灭后按空格。历史短片 80 秒，片尾保持黑场。'],['走秀','海棠花林','后排站定按空格播放《秦淮景》（艺伎齐唱）· 陈其钢，约 1 分 42 秒。'],['谢幕','全员返场','全体上场。候齐后再按空格鞠躬。'],['谢幕','鞠躬致意','全员站定，按下后片名和致谢浮现。'],['退场','花落 · 收光','鞠躬后按下，音乐与画面用 6 秒渐隐。'])
 function garden(t,u){
@@ -442,10 +521,12 @@ function garden(t,u){
  for(let i=0;i<4;i++)ray(468+i*101,0,860+i*131+sin(.32*v+i)*54,865,12,108,'#fbfbeb',.083+.036*sin(v*.26+i));
  glow(626+40*cos(v*.32),122,500,570,'#fff6e4',.11+.13*light+.025*sin(v*.7));
  air(v,.92,803,352,932,578,false,v*.23);
- for(let i=0;i<70;i++){
+ let gust=cue===16?sin(Math.PI*ramp(u,0,6)):0;
+ glow(540+350*gust,223,760,484,'#ffe9bb',.23*gust);
+ for(let i=0;i<112;i++){
  let m=sin(i*587)*.5+.5,p=(i*.61803+v*(.033+.046*m))%1;
- let x=((i*347+v*(35+38*m)+46*sin(v*1.3+i)+180)%2020)-150,y=p*1110-77+12*sin(i*.37+v*1.74);
- let s=2+m*m*8;
+ let x=((i*347+v*(35+38*m)+181*gust*m+46*sin(v*1.3+i)+180)%2020)-150,y=p*1110-77+12*sin(i*.37+v*1.74);
+ let s=2+m*m*8+(i%12===0?13:0);
  c.save();c.translate(x,y);c.rotate(i*54+v*(1+m)+sin(v+i));c.scale(s,s*(.12+.88*abs(sin(v*2.1+i*7))));
  c.beginPath();c.moveTo(-1,0);c.bezierCurveTo(-.3,-.84,.83,-.74,1,0);c.quadraticCurveTo(.34,.88,-1,0);fill(['#ffc2b5','#cd2c4c','#f2808e','#fc667e'][i%4],.54+.32*m);
  c.restore()
@@ -470,7 +551,7 @@ function stopVoice(){
  if(activeVoice<0)return;
  const n=activeVoice,g=bridgeGains[n].gain;
  g.cancelScheduledValues(ac.currentTime);g.setTargetAtTime(0,ac.currentTime,.025);activeVoice=-1;
- setTimeout(()=>{if(activeVoice!==n)bridgePlayers[n].pause()},150);
+ bridgePlayers[n].pause();
  musicGain();updatePanel()
 }
 function narrate(){
@@ -499,24 +580,25 @@ function route(){
 }
 function musicGain(){
  if(!ac||!started)return;
- let target=duck?0:song===7?1.05:song>=8?1.0:song===0?1.04:cue===9?.21:cue===10?.18:cue===12?.42:.335;
+ let target=duck?0:song===7?1.05:song===8?3.08:song===9?.81:song===0?1.04:cue===9?.21:cue===10?.18:cue===12?.42:.335;
+ if(song!==0&&song!==7)target*=musicLevel;
  if(activeVoice>=0)target*=.51;if(cue===18||cue===13||cue===2)target=0;
  let stamp=ac.currentTime;
  for(let j=0;j<outs.length;j++){
  let g=outs[j].gain;g.cancelScheduledValues(stamp);g.setValueAtTime(g.value,stamp);
- g.linearRampToValueAtTime(j===song?target:0,stamp+(cue===18?5.95:j===7||song===7||song===8?.09:.75))
+ g.linearRampToValueAtTime(j===song?target:0,stamp+(j!==song?.12:cue===18?5.95:j===7||song===7||song===8?.09:.75))
  }
 }
 function playTrack(n){
  let a=tracks[n];issue='';
- a.play().catch(()=>{if(n===song){issue='媒体播放受阻，请在大屏窗口按 R 重试';updatePanel()}})
+ a.play().catch(()=>{if(n===song&&a.paused){issue='媒体播放受阻，请在大屏窗口按 R 重试';updatePanel()}})
 }
 function changeTrack(replay){
  let n=cue< -1?-1:cue<0?0:cue<=2?1:cue<=4?2:cue===5?3:cue===6?4:cue<=8?5:cue<=13?6:cue===14?7:cue===15?8:9;
  if(n!==song||replay){if(n!==song)duck=false;
  let old=song;song=n;issue='';
- if(old>=0&&old!==n){if(old===7)film.pause();else setTimeout(()=>{if(song!==old)tracks[old].pause()},950)}
- if(n>=0){tracks[n].currentTime=0;playTrack(n)}
+ if(old>=0&&old!==n){if(old===7||old===0||old>n||n<0)tracks[old].pause();else setTimeout(()=>{if(song!==old)tracks[old].pause()},150)}
+ if(n===-1)for(let a of tracks)a.pause();if(n>=0){tracks[n].currentTime=0;playTrack(n)}
  }
  musicGain()
 }
@@ -533,6 +615,11 @@ function render(t){
  let u=since(t);
  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,screen.width,screen.height);
  c.save();c.setTransform(scale,0,0,scale,dx,dy);c.beginPath();c.rect(0,0,W,H);c.clip();
+ if(cue===10||cue===12||cue===4||cue===2){
+ let j=0;for(let at of (cue===10?blows:[cue===12?1.58:cue===4?.77:.02])){
+ let z=u-at;if(z>=0)j+=(cue===2?1.6:1)*exp(-8*z)*sin(z*49)}
+ let m=1+.021*abs(j);c.translate(836+5*j,470+8*j);c.scale(m,m);c.translate(-836,-470)
+ }
  if(cue===2&&u<1.1){
  let a=exp(-4*u);c.translate(836+sin(49*u)*3*a,470+cos(36*u)*4*a);c.scale(1+.012*a,1+.012*a);c.translate(-836,-470)
  }
@@ -545,27 +632,27 @@ function render(t){
  c.globalAlpha=black?opacity:1-opacity;c.fillStyle='#000';c.fillRect(0,0,screen.width,screen.height);c.globalAlpha=1;
 }
 // Optional local sound effects. No recordings or network dependencies.
-let ac,main,bed,fx,noise,on=true,volume=.69;
+let fxBus,fxLevel=.88,musicLevel=1,ac,main,bed,fx,noise,on=true,volume=.69;
 function audioStart(){
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)return false;
  if(!ac){
  ac=new AC();
  main=ac.createGain();main.gain.value=0;
- const limit=ac.createDynamicsCompressor();limit.threshold.value=-11;limit.ratio.value=6;limit.attack.value=.004;main.connect(limit);limit.connect(ac.destination);
+ const limit=ac.createDynamicsCompressor();limit.threshold.value=-5;limit.knee.value=6;limit.ratio.value=12;limit.attack.value=.002;limit.release.value=.19;main.connect(limit);limit.connect(ac.destination);
  noise=ac.createBuffer(1,ac.sampleRate*5,ac.sampleRate);
  let data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
  let wind=ac.createBufferSource();wind.buffer=noise;wind.loop=true;
  let windFilter=ac.createBiquadFilter();windFilter.type='bandpass';windFilter.frequency.value=379;windFilter.Q.value=.85;
  let lfo=ac.createOscillator(),range=ac.createGain();lfo.frequency.value=.108;range.gain.value=132;lfo.connect(range);range.connect(windFilter.frequency);lfo.start();
- bed=ac.createGain();bed.gain.value=0;wind.connect(windFilter);windFilter.connect(bed);bed.connect(main);wind.start();
+ bed=ac.createGain();bed.gain.value=0;wind.connect(windFilter);windFilter.connect(bed);fxBus=ac.createGain();fxBus.connect(main);bed.connect(fxBus);wind.start();
  }
  ac.resume().catch(()=>{});return true
 }
 function levels(){
  if(!ac)return;
  main.gain.setTargetAtTime(on&&!black?volume:0,ac.currentTime,.045);
- bed.gain.setTargetAtTime(cue===5?.34:cue===6?.15:cue===11?.106:0,ac.currentTime,.7)
+ fxBus.gain.setTargetAtTime(fxLevel,ac.currentTime,.02);bed.gain.setTargetAtTime(cue===5?.34:cue===6?.15:cue===11?.106:0,ac.currentTime,.7)
 }
 function toggleSound(){
  if(!audioStart())return;on=!on;levels();updatePanel()
@@ -573,12 +660,12 @@ function toggleSound(){
 function sounds(index,play){
  if(!ac)return;
  let t=ac.currentTime;
- if(fx){let old=fx;old.gain.setTargetAtTime(0,t,.026);setTimeout(()=>old.disconnect(),330)}
- levels();if(!on||!play)return;
- fx=ac.createGain();fx.connect(main);
- const ir=ac.createBuffer(1,floor(ac.sampleRate*1.45),ac.sampleRate),data=ir.getChannelData(0);
- for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*exp(-5.9*i/ac.sampleRate);
- const rev=ac.createConvolver(),send=ac.createGain();rev.buffer=ir;send.gain.value=.28;rev.connect(send);send.connect(fx);
+ if(fx){let old=fx;old.gain.setTargetAtTime(0,t,.009);setTimeout(()=>old.disconnect(),95);fx=null}
+ levels();if(!on||!play||black||index===-2||index===14)return;
+ fx=ac.createGain();fx.connect(fxBus);
+ const ir=ac.createBuffer(1,floor(ac.sampleRate*2.35),ac.sampleRate),data=ir.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*exp(-3.45*i/ac.sampleRate);
+ const rev=ac.createConvolver(),send=ac.createGain();rev.buffer=ir;send.gain.value=.39;rev.connect(send);send.connect(fx);
  function emit(at,len,hz,endHz,amp,isNoise=false,attack=.004,q=1){
  let start=t+at,g=ac.createGain(),src=isNoise?ac.createBufferSource():ac.createOscillator(),o=src;
  if(isNoise){src.buffer=noise;let f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=q;src.connect(f);o=f}
@@ -601,20 +688,51 @@ function sounds(index,play){
  }
  if(index===1){hit(.01,.18,1.52);wood(.17,.91)}
  if(index===2){emit(.02,3.7,110,43,1.97,true,.17,.9);emit(.03,2.2,65,39,.45,false,.047);emit(.024,1.46,430,79,.61,true,.048);emit(.35,2.8,119,62,.72,true,.22)}
- if(index===3){hit(.4,.46,1.4);wood(.55,1.3);for(let i=0;i<5;i++){let j=1.55+i*.56;hit(j,.26+i*.045,1.16+.08*(i%2));emit(j+.071,.14,1430,560,.21,true)}}
+ if(index===3){hit(.4,.46,1.4);wood(.55,1.3);for(let i=0;i<5;i++){let j=1.55+i*.56;emit(j+.084,.146,1730,701,.44,true,.005);emit(j,.23,117,52,.18+i*.048);hit(j,.36+i*.082,1.16+.08*(i%2));emit(j+.071,.14,1430,560,.21,true)}}
  if(index===4){wood(.03,.43);hit(.77,.8,.78);hit(.88,.28,1.61)}
  if(index===6)emit(.01,3.4,385,755,.23,true,.6);
- if(index===10){hit(.08,.87,1);hit(.77,.92,.96);hit(1.49,1,1.02)}
+  function pound(at,k){
+ let power=[.65,.83,1.09][k],rate=1.06-.06*k;
+ for(let [delay,g] of [[0,1],[.061,.17],[.122,.099],[.216,.064]]){
+ let a=at+delay,b=g*power;
+ emit(a,.105,1890,462,1.18*b,true,.0014,.62);
+ emit(a,.048,3630,1670,.43*b,true,.001);
+ emit(a,.32,142*rate,65*rate,.59*b,false,.003);
+ for(let [freq,len,v] of [[91,.85,.38],[146,.53,.34],[219,.41,.25],[356,.22,.16],[618,.16,.079]])
+ emit(a+.005,len,freq*rate,freq*rate*.973,b*v,false,.004)
+ }
+ for(let n=0;n<4;n++){
+ let when=at+.048+n*.032+.005*n*n,amp=.28*power/(1+n);
+ emit(when,.076,2890,1360,amp,true,.002,2);
+ emit(when,.14,1175,1146,amp*.24)
+ }
+ emit(at+.031,1.38,225,87,.81*power,true,.029,1.5)
+ }
+ if(index===10)blows.forEach(pound);
+ if(index===8)for(let at of snuffs){emit(at,.54,1622,450,.28,true,.055,.65);emit(at+.07,.32,502,178,.19,true,.035)}
+ if(index===5||index===6)for(let i=0;i<3;i++)emit(.1+i*.39,4.4+i,240+81*i,720-61*i,.23,true,1.2+i*.2,3);
+ if(index===41){
+ for(let i=0;i<21;i++)emit(.01+i*.135,.078,3220,680,.105,true,.002);
+ }if(index===42){for(let [f,v] of [[174,.107],[348,.061],[419,.031],[519,.034],[731,.028],[960,.017]])emit(.01,6.8,f,f*.999,v,false,.022);
+ }if(index===43){for(let i=0;i<14;i++)emit(.01+i*.174,.23,1080,277,.26-i*.009,true,.039,.56)
+ }
+
  if(index===11){hit(.12,.18,1.56);wood(.35,1.2)}
- if(index===12){wood(.34,.76);hit(1.58,.65,.79);hit(1.71,.13,1.4)}
- if(index===13)emit(.11,.56,1430,413,.1,true,.054)
+ if(index===12){wood(.34,.76);hit(1.58,1.29,.79);emit(1.59,1.3,154,57,.83,true);hit(1.71,.13,1.4)}
+ if(index===13)emit(.11,.56,1430,413,.41,true,.054)
 }
 const now=()=>performance.now()/1000;
-let panel=null, lastMove=-1;
+let panel=null,lastMove=-1,filmTick=-1;
+film.addEventListener('timeupdate',()=>{
+if(cue!==14)return;
+const z=film.currentTime;
+for(let [at,code] of [[25.1,41],[65.14,42],[69.7,43]])if(filmTick<at&&z>=at&&z-at<.7&&!black)sounds(code,true);
+filmTick=z
+});
 function jump(i,replay=false,manual=true){
  if(!ready||i< -2||i>=cues.length||(!replay&&cue===i))return;
  let stamp=now();
- if(stamp-lastMove<.22&&!replay)return;
+ if(!replay&&i>cue&&stamp-lastMove<(cue===10?1.97:.26))return;
  const k=section(i);
  if(i!==-2&&!done.has(k)){
  waiting=k;ensure(k);return
@@ -629,11 +747,11 @@ function jump(i,replay=false,manual=true){
  if(span){previous=layer(screen.width,screen.height);previous.getContext('2d').drawImage(screen,0,0)}
  }
  if(black){mutedAt=stamp;black=false}
- cue=i;if(phone)el('choose').value=i;began=stamp;
- if(i>=0&&i<=13&&!manual&&old>i)began-=6;
+ filmTick=-1;cue=i;if(phone)el('choose').value=i;began=stamp;
+ if(i>=0&&i<=13&&!manual&&old>i){began-=6;previous=null}
  if(cue===15||(old<15&&cue>=16))gardenStart=stamp;if(audioStart())route();changeTrack(replay);sounds(i,manual||i>old);if(automatic&&bridgeKeys.includes(i)&&(manual||i>old))narrate();updatePanel()
 }
-function dim(){black=!black;mutedAt=now();levels();updatePanel()}
+function dim(){black=!black;if(black)sounds(-2,false);mutedAt=now();levels();updatePanel()}
 async function full(){
  try{
  const el=document.documentElement;
@@ -666,7 +784,7 @@ function key(e){
 }
 const pad=n=>String(n).padStart(2,'0');
 const pEl=id=>panel.document.getElementById(id);
-function updatePanel(){
+function updatePanel(){syncM?.();if(panel&&!panel.closed)syncP?.();
  if(!panel||panel.closed)return;
  try{
  pEl('title').textContent=(cue<0?"":pad(cue+1))+'   '+cues[cue][1];
@@ -690,7 +808,7 @@ function updatePanel(){
 }
 function showPanel(){
  if(panel&&!panel.closed){panel.focus();return}
- panel=window.open('','_blank','popup=yes,width=860,height=660,resizable=yes');
+ panel=window.open('','_blank','popup=yes,width=940,height=850,resizable=yes');
  if(!panel)return;
  let d=panel.document;d.open();d.write(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>金陵十三钗 · 后台控屏</title>
  <style>
@@ -712,14 +830,14 @@ function showPanel(){
  pEl('music').onclick=duckTrack;pEl('movie').onclick=()=>jump(14,true);pEl('walk').onclick=()=>jump(15,true);pEl('bow').onclick=()=>jump(16,true);
  pEl('narrate').onclick=narrate;pEl('autoVoice').onclick=autoVoice;pEl('vol').oninput=e=>{volume=Number(e.target.value)/100;levels()};
  pEl('vol').onchange=e=>e.target.blur();
- d.addEventListener('keydown',key);updatePanel();mirror()
+ syncP=mixUI(d,pEl('vol').parentNode);d.addEventListener('keydown',key);updatePanel();mirror()
 }
 function mirror(){
  if(!panel||panel.closed)return;
  try{
  let s=floor(since(now()));pEl('clock').textContent=pad(floor(s/60))+':'+pad(s%60);
  if(cue===-1){pEl('hint').textContent=s<36?'序幕剩余 '+(36-s)+' 秒。结束后自动保持黑场。按空格可跳过。':'序幕已结束。等演员就位，按空格淡入教堂。'}
- if(cue===14)pEl('hint').textContent=film.ended?'短片已结束。等演员就位，空格开始走秀。':'短片剩余 '+Math.ceil(80-film.currentTime)+' 秒，播完保持黑场。';
+ if(cue===10&&s<3)pEl('hint').textContent='叩门进行中 · '+blows.filter(x=>x<=since(now())).length+' / 3　等玉墨走向门口再按空格。';if(cue===14)pEl('hint').textContent=film.ended?'短片已结束。等演员就位，空格开始走秀。':'短片剩余 '+Math.ceil(80-film.currentTime)+' 秒，播完保持黑场。';
  if(cue===15){let a=tracks[8],v=floor(a.currentTime);pEl('hint').textContent='《秦淮景》艺伎齐唱 · 陈其钢　'+pad(floor(v/60))+':'+pad(v%60)+' / 01:42　循环播放，空格切全员返场'}
  if(cue===9)pEl('hint').textContent='《秦淮景》现场唱时按 V 收掉配乐，唱完再按 V。按空格叩门。';
  if(activeVoice>=0)pEl('hint').textContent='幕间旁白还剩 '+Math.max(0,bridgeTimes[activeVoice]-bridgePlayers[activeVoice].currentTime).toFixed(1)+' 秒　·　N 停止　·　空格切换并结束朗读';
@@ -737,7 +855,7 @@ function phoneTick(){
  say('timer',tm(t));say('scene',cues[cue][0]+' · '+cues[cue][1]);
  let msg=cue===18?'已到尾声':('下一步 · '+cues[cue+1][1]+'　'+cues[cue+1][2]);
  if(cue===-1)msg=t>=36?'序幕结束，等待演员就位。':'序幕还剩 '+(36-t)+' 秒，结束后保持黑场。';
- if(cue===14)msg=film.ended?'短片已结束，点击下一步进入走秀。':'历史短片　'+tm(film.currentTime)+' / 01:20';
+ if(cue===10&&t<3)msg='叩门 '+blows.filter(x=>x<=since(now())).length+' / 3 · 等玉墨走向门口再切换';if(cue===14)msg=film.ended?'短片已结束，点击下一步进入走秀。':'历史短片　'+tm(film.currentTime)+' / 01:20';
  if(cue===15)msg='《秦淮景》艺伎齐唱　'+tm(tracks[8].currentTime)+' / 01:42　下一步切换返场';
  if(cue===9)msg='现场演唱时关闭配乐，唱完恢复配乐，再点下一步叩门。';
  if(activeVoice>=0)msg='幕间旁白播放中，点击下一步会中断朗读。';
@@ -747,8 +865,18 @@ function phoneTick(){
  say(id,state?a:b);el(id).classList.toggle('active',state)}
  el('voice').disabled=!bridgeKeys.includes(cue);el('prev').disabled=cue===-2;el('forward').disabled=cue===18;
 }
+function mixUI(doc,host){
+ const row=doc.createElement('div');row.style='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;font-size:13px';
+ for(let [title,value,apply] of [['配乐',musicLevel,v=>{musicLevel=v;musicGain()}],['音效',fxLevel,v=>{fxLevel=v;levels()}]]){
+ let label=doc.createElement('span'),slider=doc.createElement('input');slider.type='range';slider.style.width='85px';slider.max=100;slider.value=value*100;slider.setAttribute('aria-label',title);
+ slider.oninput=()=>{label.textContent=title+' '+slider.value+'%';apply(slider.value/100)};slider.onchange=()=>slider.blur();label.textContent=title+' '+slider.value+'%';row.append(label,slider)
+ }
+ const test=doc.createElement('button');test.textContent='候场试叩';test.onclick=()=>{if(cue===-2&&audioStart()){route();sounds(10,true)}test.blur()};row.append(test);host.after(row);
+ const sync=()=>{test.disabled=cue!==-2||black||!on};sync();return sync
+}
+let syncP,syncM;
 function bindPhone(){
- const list=el('choose');
+ syncM=mixUI(document,el('gain').parentNode);const list=el('choose');
  for(let i=-2;i<=18;i++)list.add(new Option((i<0?'':pad(i+1)+'　')+cues[i][0]+' · '+cues[i][1],i));
  list.onchange=()=>{jump(+list.value,true);list.value=cue};
  document.querySelectorAll('[data-cue]').forEach(b=>b.onclick=()=>jump(+b.dataset.cue,true));
@@ -759,7 +887,7 @@ function bindPhone(){
 function start(){
  prepare();began=now();let last=-1,lastPreview=-1;
  function loop(m){
- if(m-last>30){last=m;render(m/1000)}
+ if(m-last>(cue===10||cue===3||cue===4||cue===11||cue===12?14:30)){last=m;render(m/1000)}
  if(m-lastPreview>130){lastPreview=m;mirror();phoneTick()}
  requestAnimationFrame(loop)
  }
@@ -784,7 +912,7 @@ function enter(e){
  if(e.type==='keydown'&&e.key!==' '&&e.key!=='Enter')return;
  e.preventDefault();e.stopImmediatePropagation();
  document.removeEventListener('keydown',enter,true);
- if(audioStart())route();if(!phone)full();start();boot.remove();if(phone)jump(-1,true);
+ if(ready)return;if(audioStart())route();if(!phone)full();start();boot.remove();if(phone)jump(-1,true);
 }
 document.addEventListener('keydown',enter,true);
 begin.onclick=enter;
@@ -794,3 +922,4 @@ begin.onclick=enter;
  begin.hidden=false;begin.textContent='重新加载';begin.onclick=()=>location.reload()
 });
 </script></body></html>
+
