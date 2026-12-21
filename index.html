@@ -133,7 +133,7 @@ body.mobile *{box-sizing:border-box;cursor:auto}
 <div class="group"><button id="auto">自动旁白</button><button id="voice">重读旁白</button><button data-cue="-2">回到候场</button></div>
 </div></div>
 <div id="foot"><button id="retry" hidden>重试</button><div><span id="filmLabel">短片 0%</span><progress aria-label="短片下载" max="100" value="0" id="filmBar"></progress></div><div style="flex:1.6"><span id="totalLabel">总下载 0%</span><progress aria-label="总下载" max="100" value="0" id="totalBar"></progress></div></div>
-<section id="boot"><div><small>元旦演出　／　双声朗读版 · MiniMax HD · 艺术字版 14</small><h1 style="margin:18px 0 28px;letter-spacing:0"><img id="logo" alt="金陵十三钗" style="width:100%;display:block"></h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits-hd.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
+<section id="boot"><div><small>元旦演出　／　双声朗读版 · MiniMax HD · 演出优化版 15</small><h1 style="margin:18px 0 28px;letter-spacing:0"><img id="logo" alt="金陵十三钗" style="width:100%;display:block"></h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits-hd.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
 <script>
 const el=id=>document.getElementById(id),mobileMode=new URLSearchParams(location.search).get('mode');
 const phone=mobileMode==='preview'||(mobileMode!=='stage'&&(/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse) and (max-width: 900px)').matches||innerWidth<600)&&Math.min(innerWidth,innerHeight)<900);
@@ -237,7 +237,7 @@ let seed=193712;
 function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
 function layer(w,h){const el=document.createElement('canvas');el.width=w;el.height=h;return el}
 const screen=document.getElementById('screen'),c=screen.getContext('2d',{alpha:false});
-let fit=false,scale=1,dx=0,dy=0;
+let fit=true,scale=1,dx=0,dy=0;
 function resize(){
  const dpi=min(2,window.devicePixelRatio||1,2560/innerWidth,1600/innerHeight);
  screen.width=Math.round(screen.clientWidth*dpi);screen.height=Math.round(screen.clientHeight*dpi);
@@ -369,14 +369,22 @@ function inkTitle(){
  ['#c3955d','#ffe9b6','#fff6da','#edce96','#bd8753'].forEach((col,i)=>grd.addColorStop(i/4,col));g.fillStyle=grd;g.fillRect(0,0,2400,680);
  return plate
 }
-let ink;
+let ink,inkMask;
 function lettering(y,width,progress,opacity){
  if(opacity<=0||progress<=0)return;
  c.save();c.translate(W/2,y);let fitTitle=min(1,screen.width/(scale*1270),screen.height/(scale*670));c.scale(fitTitle,fitTitle);
  let h=width*680/2400;
  c.shadowColor='#070204';c.shadowBlur=13;c.shadowOffsetY=4;
- c.globalAlpha=opacity;c.beginPath();c.rect(-width*.55,-h*.65,width*1.1*progress,h*1.3);c.clip();
- c.drawImage(ink,-width/2,-h/2,width,h);c.restore()
+ c.globalAlpha=opacity;
+ let source=ink;
+ if(progress<1){
+ inkMask??=layer(1440,408);
+ const g=inkMask.getContext('2d');g.clearRect(0,0,1440,408);g.drawImage(ink,0,0,1440,408);
+ g.save();g.globalCompositeOperation='destination-in';
+ const x=progress*1690-125,mask=g.createLinearGradient(x-78,160,x+78,204);
+ mask.addColorStop(0,'#fff');mask.addColorStop(1,'#fff0');g.fillStyle=mask;g.fillRect(0,0,1440,408);g.restore();source=inkMask
+ }
+ c.drawImage(source,-width/2,-h/2,width,h);c.restore()
 }
 
 ink=inkTitle();
@@ -593,7 +601,9 @@ function altar(t,u,last=false){
  let lit=1-ramp(age,0,.23),fl=flare(t+j*7),h=[69,58,91,74,95][j];
  c.save();c.translate(x,j===4?-95*(1-fall): -95);
  if(j!==4&&fall===1){c.restore();continue}
- let strength=lit*(1+.14*fl)*(cue===11?.63:1);
+ let draft=cue===11?ramp(u,.36,1.6)*(.69+.23*sin(t*6)):cue===12?(1-ramp(u,.05,1.58))*(.69+.23*sin(t*6)):0;
+ if(cue===10)for(let at of blows){let z=u-at-.09;if(z>=0)draft+=.64*exp(-6*z)*sin(18*z)}
+ let strength=lit*(1+.14*fl)*(1-.44*abs(draft));
  glow(0,-h-69,202,232,'#ff8727',strength*.43);
  glow(0,2,85,10,'#ffb34c',strength*.58);
  c.save();c.globalAlpha=.23+.77*lit;
@@ -607,7 +617,7 @@ function altar(t,u,last=false){
  c.translate(0,-54-h);
  if(lit>0){
  glow(0,-15,58,69,'#ff9626',.85*strength);
- c.save();c.scale(1,lit*(1+.18*fl));c.transform(1,0,.16*fl+.68*ramp(age,-.11,.19),1,0,0);
+ c.save();c.scale(1,lit*(1+.18*fl-.24*abs(draft)));c.transform(1,0,.72*draft+.16*fl+.68*ramp(age,-.11,.19),1,0,0);
  c.beginPath();c.moveTo(0,-36);c.bezierCurveTo(-22,5,13,13,7,-12);c.quadraticCurveTo(3,-23,0,-36);fill('#ffb336',lit);
  glow(0,-11,10,21,'#fffede',lit);glow(0,-9,7,17,'#ffffff',lit);c.restore()
  }
@@ -662,7 +672,7 @@ function dawn(t,u){
  let knock=0,flash=0;
  if(cue===10)blows.forEach((at,k)=>{let z=u-at;if(z>=0){knock+=(.7+.25*k)*exp(-7*z)*sin(41*z);flash+=(.7+.25*k)*exp(-9*z)}});
  c.drawImage(plates[5],0,0,W,H);
- if(knock!==0){
+ if(cue===10&&u<4.3){
  c.save();aperture();c.clip();for(let side of [-1,1]){
  c.save();c.beginPath();c.rect(side<0?1320:1472,207,side<0?152:156,674);c.clip();
  c.drawImage(plates[5],side*15*knock,5*knock,W,H);c.restore()
@@ -688,14 +698,19 @@ cues.push(['追忆','你听见了吗','烛光熄灭后按空格。历史短片 8
 function garden(t,u){
  let v=t-gardenStart,light=cue===15?0:cue===16?ramp(u,0,3):1;
  c.drawImage(plates[7],0,0,W,H);
+ // Slow drifting shafts of light remain behind the actors.
+ for(let i=0;i<3;i++){
+ const x=470+140*i+56*sin(v*.18+i*2);
+ ray(x,-45,x+370+35*cos(.34*v+i),886,6+i*5,43+13*i,'#fff6cf',.056+.036*sin(.43*v+i*2))
+ }
  for(let i=0;i<4;i++)ray(468+i*101,0,860+i*131+sin(.32*v+i)*54,865,12,108,'#fbfbeb',.083+.036*sin(v*.26+i));
  glow(626+40*cos(v*.32),122,500,570,'#fff6e4',.11+.13*light+.025*sin(v*.7));
  air(v,.92,803,352,932,578,false,v*.23);
- let gust=cue===16?sin(Math.PI*ramp(u,0,6)):0;
+ let windAge=max(0,t-petalStart),sweep=ramp(windAge,0,5.8),gust=sin(Math.PI*sweep);
  glow(540+350*gust,223,760,484,'#ffe9bb',.23*gust);
  for(let i=0;i<112;i++){
  let m=sin(i*587)*.5+.5,p=(i*.61803+v*(.033+.046*m))%1;
- let x=((i*347+v*(35+38*m)+181*gust*m+46*sin(v*1.3+i)+180)%2020)-150,y=p*1110-77+12*sin(i*.37+v*1.74);
+ let x=((i*347+v*(35+38*m)+255*sweep*m+46*sin(v*1.3+i)+180)%2020)-150,y=p*1110-77+12*sin(i*.37+v*1.74);
  let s=2+m*m*8+(i%12===0?13:0);
  c.save();c.translate(x,y);c.rotate(i*54+v*(1+m)+sin(v+i));c.scale(s,s*(.12+.88*abs(sin(v*2.1+i*7))));
  c.beginPath();c.moveTo(-1,0);c.bezierCurveTo(-.3,-.84,.83,-.74,1,0);c.quadraticCurveTo(.34,.88,-1,0);fill(['#ffc2b5','#cd2c4c','#f2808e','#fc667e'][i%4],.54+.32*m);
@@ -714,7 +729,7 @@ function garden(t,u){
  }
  if(cue===18)wash('#000',ramp(u,0,6))
 }
-let gardenStart=0;
+let gardenStart=0,petalStart=Infinity;
 
 function localMedia(url){return url}
 const bridgeKeys=[2,4,8],bridgeTimes=[6.95, 6.67, 8.3];
@@ -728,7 +743,7 @@ function stopVoice(){
  musicGain();updatePanel()
 }
 function narrate(){
- const n=bridgeKeys.indexOf(cue);
+ const n=bridgeKeys.indexOf(cue);pendingLine=false;
  if(n<0||!started)return;
  if(n===activeVoice){stopVoice();return}
  const a=bridgePlayers[n],g=bridgeGains[n].gain;
@@ -737,7 +752,7 @@ function narrate(){
  a.play().catch(()=>{if(n===activeVoice){stopVoice();issue='请按 N 重试本段朗读';updatePanel()}});
  musicGain();updatePanel()
 }
-function autoVoice(){automatic=!automatic;if(!automatic)stopVoice();updatePanel()}
+function autoVoice(){pendingLine=false;automatic=!automatic;if(!automatic)stopVoice();updatePanel()}
 const film=document.createElement('video');
 film.playsInline=true;film.preload='auto';
 const tracks=Array.from({length:10},(v,i)=>{if(i===7)return film;let a=new Audio();a.loop=i!==0;a.preload='auto';return a});
@@ -753,7 +768,7 @@ function route(){
 }
 function musicGain(){
  if(!ac||!started)return;
- let target=duck?0:song===7?1.05:song===8?3.08:song===9?.81:song===0?1.04:cue===9?.21:cue===10?.18:cue===12?.42:.335;
+ let target=duck&&song!==0&&song!==7?0:song===7?1.05:song===8?3.08:song===9?.81:song===0?1.04:cue===9?.21:cue===10?.18:cue===12?.42:.335;
  if(song!==0&&song!==7)target*=musicLevel;
  if(activeVoice>=0)target*=.51;if(cue===18||cue===13||cue===2)target=0;
  let stamp=ac.currentTime;
@@ -781,11 +796,15 @@ function filmFrame(){
  c.setTransform(1,0,0,1,0,0);
  c.drawImage(film,(screen.width-r*1920)/2,(screen.height-r*1080)/2,1920*r,1080*r)
 }
-function duckTrack(){duck=!duck;musicGain();updatePanel()}
+function duckTrack(){if(song<=0||song===7)return;duck=!duck;musicGain();updatePanel()}
 
+function stageTime(t){
+ if(cue===-1&&tracks[0].src&&!issue)return tracks[0].ended?36:tracks[0].currentTime;
+ return since(t)
+}
 function render(t){
  if(!ready)return;
- let u=since(t);
+ let u=stageTime(t);
  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,screen.width,screen.height);
  c.save();c.setTransform(scale,0,0,scale,dx,dy);c.beginPath();c.rect(0,0,W,H);c.clip();
  if(cue===10||cue===12||cue===4||cue===2){
@@ -796,7 +815,7 @@ function render(t){
  if(cue===2&&u<1.1){
  let a=exp(-4*u);c.translate(836+sin(49*u)*3*a,470+cos(36*u)*4*a);c.scale(1+.012*a,1+.012*a);c.translate(-836,-470)
  }
- if(cue===14)filmFrame();else if(cue>=15)garden(t,u);else if(cue===-2){}else if(cue===-1)opening(u);else if(cue<=2)dusk(t,u);else if(cue<=4)morning(t,u);else if(cue<=6)rooftop(t,u);else if(cue<=8)candle(t,u);else dawn(t,u);
+ if(cue===14){filmSounds();filmFrame()}else if(cue>=15)garden(t,u);else if(cue===-2){}else if(cue===-1)opening(u);else if(cue<=2)dusk(t,u);else if(cue<=4)morning(t,u);else if(cue<=6)rooftop(t,u);else if(cue<=8)candle(t,u);else dawn(t,u);
  c.restore();
  if(previous&&u<span){
  c.globalAlpha=1-ramp(u,0,span);c.drawImage(previous,0,0,screen.width,screen.height);c.globalAlpha=1
@@ -895,17 +914,18 @@ function sounds(index,play){
  if(index===13)emit(.11,.56,1430,413,.41,true,.054)
 }
 const now=()=>performance.now()/1000;
+let holdSpeech=false,pendingLine=false;
 let panel=null,lastMove=-1,filmTick=-1;
-film.addEventListener('timeupdate',()=>{
-if(cue!==14)return;
+function filmSounds(){
+if(cue!==14||film.seeking||film.readyState<2)return;
 const z=film.currentTime;
 for(let [at,code] of [[25.1,41],[65.14,42],[69.7,43]])if(filmTick<at&&z>=at&&z-at<.7&&!black)sounds(code,true);
 filmTick=z
-});
+}
 function jump(i,replay=false,manual=true){
  if(!ready||i< -2||i>=cues.length||(!replay&&cue===i))return;
  let stamp=now();
- if(!replay&&i>cue&&stamp-lastMove<(cue===10?1.97:.26))return;
+ if(!replay&&i>cue&&(stamp-lastMove<.26||(cue===10&&since(stamp)<1.97)))return;
  const k=section(i);
  if(i!==-2&&!done.has(k)){
  waiting=k;ensure(k);return
@@ -922,7 +942,10 @@ function jump(i,replay=false,manual=true){
  if(black){mutedAt=stamp;black=false}
  filmTick=-1;cue=i;if(phone)el('choose').value=i;began=stamp;
  if(i>=0&&i<=13&&!manual&&old>i){began-=6;previous=null}
- if(cue===15||(old<15&&cue>=16))gardenStart=stamp;if(audioStart())route();changeTrack(replay);sounds(i,manual||i>old);if(automatic&&bridgeKeys.includes(i)&&(manual||i>old))narrate();updatePanel()
+ if(cue===15||(old<15&&cue>=16)){gardenStart=stamp;petalStart=Infinity}
+ if(cue===16)petalStart=stamp;
+ if(audioStart())route();changeTrack(replay);sounds(i,manual||i>old);pendingLine=automatic&&holdSpeech&&(i===2||i===4)&&(manual||i>old);
+ if(!pendingLine&&automatic&&bridgeKeys.includes(i)&&(manual||i>old))narrate();updatePanel()
 }
 function dim(){black=!black;if(black)sounds(-2,false);mutedAt=now();levels();updatePanel()}
 async function full(){
@@ -957,7 +980,7 @@ function key(e){
 }
 const pad=n=>String(n).padStart(2,'0');
 const pEl=id=>panel.document.getElementById(id);
-function updatePanel(){syncM?.();if(panel&&!panel.closed)syncP?.();
+function updatePanel(){promptM?.();if(panel&&!panel.closed)promptP?.();syncM?.();if(panel&&!panel.closed)syncP?.();
  if(!panel||panel.closed)return;
  try{
  pEl('title').textContent=(cue<0?"":pad(cue+1))+'   '+cues[cue][1];
@@ -967,14 +990,14 @@ function updatePanel(){syncM?.();if(panel&&!panel.closed)syncP?.();
  pEl('mute').textContent=on?'总声已开  M':'总声已关  M';
  pEl('mute').className=on?'lit':'';
  pEl('narrate').disabled=!bridgeKeys.includes(cue);
- pEl('narrate').textContent=activeVoice>=0?'停止幕间旁白 N':'重读幕间旁白 N';
+ pEl('narrate').textContent=activeVoice>=0?'停止幕间旁白 N':pendingLine?'播放旁白 N':'重读幕间旁白 N';
  pEl('autoVoice').textContent=automatic?'幕间自动朗读 A':'幕间手动朗读 A';
  pEl('music').textContent=duck?'恢复配乐 V':'本场静音 V';
- pEl('music').className=duck?'lit':'';
+ pEl('music').disabled=song<=0||song===7;pEl('music').className=duck?'lit':'';
  pEl('vol').value=volume*100;
  pEl('dim').textContent=black?'恢复画面  B':'临时黑场  B';
  pEl('dim').className=black?'lit':'';
- pEl('size').textContent=fit?'完整画面  C':'铺满大屏  C';
+ pEl('size').textContent=fit?'切换铺满 C':'完整显示 C';
  for(let i=-2;i<cues.length;i++)pEl('step'+i).className=cue===i?'current':'';
  pEl('step'+cue).scrollIntoView({block:'nearest'});
  }catch{panel=null}
@@ -1008,9 +1031,9 @@ function showPanel(){
 function mirror(){
  if(!panel||panel.closed)return;
  try{
- promptP?.();let s=floor(since(now()));pEl('clock').textContent=pad(floor(s/60))+':'+pad(s%60);
+ promptP?.();let s=floor(stageTime(now()));pEl('clock').textContent=pad(floor(s/60))+':'+pad(s%60);
  if(cue===-1){pEl('hint').textContent=s<36?'序幕剩余 '+(36-s)+' 秒。结束后自动保持黑场。按空格可跳过。':'序幕已结束。等演员就位，按空格淡入教堂。'}
- if(cue===10&&s>=3)pEl('hint').textContent='';if(cue===10&&s<3)pEl('hint').textContent='叩门进行中 · '+blows.filter(x=>x<=since(now())).length+' / 3　等玉墨走向门口再按空格。';if(cue===14)pEl('hint').textContent=film.ended?'短片已结束。等演员就位，空格开始走秀。':'短片剩余 '+Math.ceil(80-film.currentTime)+' 秒，播完保持黑场。';
+ if(cue===10&&s>=2)pEl('hint').textContent='';if(cue===10&&s<2)pEl('hint').textContent='叩门进行中 · '+blows.filter(x=>x<=since(now())).length+' / 3　等玉墨走向门口再按空格。';if(cue===14)pEl('hint').textContent=film.ended?'短片已结束。等演员就位，空格开始走秀。':'短片剩余 '+Math.ceil(80-film.currentTime)+' 秒，播完保持黑场。';
  if(cue===15){let a=tracks[8],v=floor(a.currentTime);pEl('hint').textContent='《秦淮景》艺伎齐唱 · 陈其钢　'+pad(floor(v/60))+':'+pad(v%60)+' / 01:42　循环播放，空格切全员返场'}
  if(cue===9)pEl('hint').textContent='《秦淮景》现场唱时按 V 收掉配乐，唱完再按 V。按空格叩门。';
  if(activeVoice<0&&bridgeKeys.includes(cue))pEl('hint').textContent='';if(activeVoice>=0)pEl('hint').textContent='幕间旁白还剩 '+Math.max(0,bridgeTimes[activeVoice]-bridgePlayers[activeVoice].currentTime).toFixed(1)+' 秒　·　N 停止　·　空格切换并结束朗读';
@@ -1023,20 +1046,20 @@ function mirror(){
 }
 function phoneTick(){
  if(!phone)return;promptM?.();
- const t=floor(since(now())),tm=v=>pad(floor(v/60))+':'+pad(floor(v%60));
+ const t=floor(stageTime(now())),tm=v=>pad(floor(v/60))+':'+pad(floor(v%60));
  const say=(id,text)=>{if(el(id).textContent!==text)el(id).textContent=text};
  say('timer',tm(t));say('scene',cues[cue][0]+' · '+cues[cue][1]);
  let msg='';
  if(cue===-1)msg=t>=36?'序幕结束，等待演员就位。':'序幕还剩 '+(36-t)+' 秒，结束后保持黑场。';
- if(cue===10&&t<3)msg='叩门 '+blows.filter(x=>x<=since(now())).length+' / 3 · 等玉墨走向门口再切换';if(cue===14)msg=film.ended?'短片已结束，点击下一步进入走秀。':'历史短片　'+tm(film.currentTime)+' / 01:20';
+ if(cue===10&&t<2)msg='叩门 '+blows.filter(x=>x<=since(now())).length+' / 3 · 等玉墨走向门口再切换';if(cue===14)msg=film.ended?'短片已结束，点击下一步进入走秀。':'历史短片　'+tm(film.currentTime)+' / 01:20';
  if(cue===15)msg='《秦淮景》艺伎齐唱　'+tm(tracks[8].currentTime)+' / 01:42　下一步切换返场';
  if(cue===9)msg='现场演唱时关闭配乐，唱完恢复配乐，再点下一步叩门。';
  if(activeVoice>=0)msg='幕间旁白播放中，点击下一步会中断朗读。';
  if(waiting!==null)msg=done.has(waiting)?'目标已加载，请再次选择。':failed.has(waiting)?'下载失败，点击重试。':'目标场景正在下载，完成后请再次选择。';
  say('notice',issue? '播放受阻，请点击重放。':msg);
- for(let [id,state,a,b] of [['silent',!on,'恢复声音','总静音'],['dark',black,'恢复画面','临时黑场'],['bgm',duck,'恢复配乐','关闭配乐'],['auto',automatic,'自动旁白','手动旁白'],['voice',activeVoice>=0,'停止旁白','重读旁白']]){
+ for(let [id,state,a,b] of [['silent',!on,'恢复声音','总静音'],['dark',black,'恢复画面','临时黑场'],['bgm',duck,'恢复配乐','关闭配乐'],['auto',automatic,'自动旁白','手动旁白'],['voice',activeVoice>=0,'停止旁白',pendingLine?'播放旁白':'重读旁白']]){
  say(id,state?a:b);el(id).classList.toggle('active',state)}
- el('voice').disabled=!bridgeKeys.includes(cue);el('prev').disabled=cue===-2;el('forward').disabled=cue===18;
+ el('bgm').disabled=song<=0||song===7;el('voice').disabled=!bridgeKeys.includes(cue);el('prev').disabled=cue===-2;el('forward').disabled=cue===18;
 }
 const book=[
  ['开演口令','主持人退场，灯光就绪','收到开演口令，启动 36 秒序幕','不要在报幕时提前播放。'],
@@ -1086,11 +1109,14 @@ function guide(doc,anchor,small){
  return ()=>{
  let [actor,line,how,tip]=book[cue+2],next=cue+1;
  let mark=next<0?'序幕':next>18?'结束':pad(next+1)+' '+cues[next][1];
- let elapsed=since(now());
+ let elapsed=stageTime(now());
  let status=black?'临时黑场中 · 先恢复画面':cue===18?(elapsed<6?'收光中，等待全黑':'已结束'):cue===10&&elapsed<1.97?'叩门中 · 请等三声结束':cue===14&&!film.ended?'短片播放中 · 等片尾黑场':cue===-1&&elapsed<36?'序幕播放中 · 等片名淡出':activeVoice>=0?'旁白播放中 · 等朗读结束':'';
+ if(pendingLine&&!black)status=(cue===2?'玉墨说完「进去了」':'书娟说完「说什么都没用」')+(small?'，点「播放旁白」':'，按 N 播放旁白');
+ if(waiting!==null&&!done.has(waiting))status=failed.has(waiting)?'加载失败 · 重新选择该场重试':'正在加载 · 就绪后再切换';
+ if(issue)status=small?'播放受阻 · 点重放':issue;
  let id=cue+' '+status;if(id===last)return;last=id;
  who.textContent=actor;dest.textContent=cue===18?'结束':'下一步 → '+mark;words.textContent=line;
- go.textContent=status||(cue===18?'保持黑场':(small?'点「下一步」 · ':'空格 · ')+how);
+ if(box.style)box.style.borderLeftColor=status?'#e2b578':'#8dd2c0';go.textContent=status||(cue===18?'保持黑场':(small?'点「下一步」 · ':'空格 · ')+how);
  note.textContent=status&&cue!==18?how+'。'+tip:tip;
  }
 }
@@ -1102,7 +1128,11 @@ function mixUI(doc,host){
  let label=doc.createElement('span'),slider=doc.createElement('input');slider.type='range';slider.style.width='85px';slider.max=100;slider.value=value*100;slider.setAttribute('aria-label',title);
  slider.oninput=()=>{label.textContent=title+' '+slider.value+'%';apply(slider.value/100)};slider.onchange=()=>slider.blur();label.textContent=title+' '+slider.value+'%';row.append(label,slider)
  }
- const test=doc.createElement('button');test.textContent='候场试叩';test.onclick=()=>{if(cue===-2&&audioStart()){route();sounds(10,true)}test.blur()};row.append(test);host.after(row);
+ const label=doc.createElement('label'),check=doc.createElement('input');check.type='checkbox';check.style='width:16px;height:16px;vertical-align:middle;margin:0 6px 0 0';check.checked=holdSpeech;
+ label.style='display:block;font-size:13px;color:#d5e9e2;width:100%;margin:3px 0 0;cursor:pointer';
+ label.append(check,'自动旁白时，03、05 等台词结束后手动播放');
+ check.onchange=()=>{holdSpeech=check.checked;check.blur();updatePanel()};
+ const test=doc.createElement('button');test.textContent='候场试叩';test.onclick=()=>{if(cue===-2&&audioStart()){route();sounds(10,true)}test.blur()};row.append(test,label);host.after(row);
  const sync=()=>{test.disabled=cue!==-2||black||!on};sync();return sync
 }
 let syncP,syncM;
@@ -1118,7 +1148,9 @@ function bindPhone(){
 function start(){
  prepare();began=now();let last=-1,lastPreview=-1;
  function loop(m){
- if(m-last>(cue===10||cue===3||cue===4||cue===11||cue===12?14:30)){last=m;render(m/1000)}
+ const fast=cue===14||cue===2||cue===10||cue===3||cue===4||cue===11||cue===12;
+ const needsFrame=cue===14||m-last>=(fast?13:29)||last<began*1000;
+ if(needsFrame){last=m;render(m/1000)}
  if(m-lastPreview>130){lastPreview=m;mirror();phoneTick()}
  requestAnimationFrame(loop)
  }
