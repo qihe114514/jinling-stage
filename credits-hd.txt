@@ -1,0 +1,28 @@
+《南京1937 · 你听见了吗》
+本片为班级舞台演出重新剪辑的历史短片。档案、纪录片、报道及现代纪念画面交叉剪辑，画面按宽银幕取景。各组镜头用于叙事，不能视为同一天、同一地点的连续实录。放映机、炮火、脚步、钟鸣等声音均为后期制作，配乐为本次重新编写，普通话男女旁白为合成朗读，人物感受为舞台创作，并非当事人口述。
+
+影像来源
+CGTN《Lone video reveals tragedy of Nanjing Massacre》，含侵华日军南京大屠杀遇难同胞纪念馆提供的资料
+https://news.cgtn.com/news/2021-12-13/Lone-video-reveals-tragedy-of-Nanjing-Massacre--15XvZbAonYY/index.html
+CGTN《The missionary who documented the Nanjing massacre》
+https://news.cgtn.com/news/3d3d514e7a676a4d31457a6333566d54/index.html
+CGTN《Remembering Nanjing: From massacre to mission》
+https://news.cgtn.com/news/2025-12-14/Remembering-Nanjing-From-massacre-to-mission-1J5KUymBxw4/index.html
+中新视频，2025年南京大屠杀死难者国家公祭仪式，剪辑取自
+https://commons.wikimedia.org/wiki/File:南京大屠杀死难者国家公祭仪式在江苏南京举行.webm
+《The Battle of China》及1938年《南京》入城式影像
+https://commons.wikimedia.org/wiki/File:Battle_of_China_Nanking.webm
+https://commons.wikimedia.org/wiki/File:Nanking_victory_parade.webm
+史实参考
+https://www.xinhuanet.com/politics/2017-12/13/c_129764474.htm
+https://www.court.gov.cn/zixun/xiangqing/474221.html
+https://www.19371213.com.cn/information/news/201808/t20180831_2232701.html
+配乐为本次编写的器乐曲。钢琴采样 Alexander Holm, Salamander Grand Piano，取自 Tone.js Salamander。
+https://tonejs.github.io/audio/salamander/
+其余采样来自 N. Brosowsky 的 tonejs-instruments，长笛、小提琴、竖琴来自 Versilian Studios， 大提琴来自 Freesound 用户 flcellogrl 的 Real Cello Notes。进行了移调、混响、剪辑与混音。
+https://github.com/nbrosowsky/tonejs-instruments/blob/master/sample-source-info.txt
+https://creativecommons.org/licenses/by/3.0/
+花林及正戏舞台原画由 AI 生成，动态光效、飘落花瓣等由程序绘制。
+此清单用于班级演出核对出处。未逐项取得公开传播授权，如需上传平台或对外发行，请先核实各素材授权并保留署名。
+
+旁白由 MiniMax Speech 2.8 HD 合成，使用系统预设男女声。走秀使用《秦淮景》（艺伎齐唱）· 陈其钢。

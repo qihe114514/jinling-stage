@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>金陵十三钗 · 双声朗读演出版</title><style>*{cursor:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#000;display:block}</style></head><body><canvas id="screen"></canvas>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>金陵十三钗 · MiniMax 双声演出版</title><style>*{cursor:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#000;display:block}</style></head><body><canvas id="screen"></canvas>
 <style>
 #boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 80%,#272021,#0b0b0e 76%);color:#ebe3d4;font:14px system-ui,sans-serif}
 #boot *{cursor:auto}#boot h1{font:500 clamp(32px,6vw,55px) serif;letter-spacing:.32em;margin:10px 0 28px .32em}
@@ -41,14 +41,14 @@ body.mobile *{box-sizing:border-box;cursor:auto}
 <div class="group"><button id="auto">自动旁白</button><button id="voice">重读旁白</button><button data-cue="-2">回到候场</button></div>
 </div></div>
 <div id="foot"><button id="retry" hidden>重试</button><div><span id="filmLabel">短片 0%</span><progress aria-label="短片下载" max="100" value="0" id="filmBar"></progress></div><div style="flex:1.6"><span id="totalLabel">总下载 0%</span><progress aria-label="总下载" max="100" value="0" id="totalBar"></progress></div></div>
-<section id="boot"><div><small>元旦演出　／　双声朗读版</small><h1>金陵十三钗</h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
+<section id="boot"><div><small>元旦演出　／　双声朗读版 · MiniMax HD</small><h1>金陵十三钗</h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits-hd.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
 <script>
 const el=id=>document.getElementById(id),mobileMode=new URLSearchParams(location.search).get('mode');
 const phone=mobileMode==='preview'||(mobileMode!=='stage'&&(/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse) and (max-width: 900px)').matches||innerWidth<600)&&Math.min(innerWidth,innerHeight)<900);
 if(phone)document.body.classList.add('mobile');
 const boot=document.getElementById('boot'),bar=document.getElementById('bar'),info=document.getElementById('info'),begin=document.getElementById('begin');
 (async()=>{
-const manifest={"qinhuai.mp3":1628412,"score.bin": 10460141, "scene-a.bin": 10675849, "scene-b.bin": 9680185, "film-1.bin": 16000000, "film-2.bin": 16000000, "film-3.bin": 14329146},sizes=[122403, 129291, 180165, 46329146, 892017, 1240606, 994923, 917247, 1122770, 1301834, 1175635, 1191322, 1191928, 2748771, 2793394, 2915645, 2218039, 2021912, 2360731, 2822033, 2475509],total=Object.values(manifest).reduce((a,b)=>a+b,0)-sizes[11];
+const manifest={"intro-hd.m4a": 887306, "bridge03.m4a": 91748, "bridge05.m4a": 95402, "bridge09.m4a": 129917, "film-hd.bin": 2022355,"qinhuai.mp3":1628412,"score.bin": 10460141, "scene-a.bin": 10675849, "scene-b.bin": 9680185, "film-1.bin": 16000000, "film-2.bin": 16000000, "film-3.bin": 14329146},sizes=[122403, 129291, 180165, 46329146, 892017, 1240606, 994923, 917247, 1122770, 1301834, 1175635, 1191322, 1191928, 2748771, 2793394, 2915645, 2218039, 2021912, 2360731, 2822033, 2475509],total=Object.values(manifest).reduce((a,b)=>a+b,0)-sizes[11]-sizes[4]-sizes[0]-sizes[1]-sizes[2];
 
 const allFiles={},jobs={},done=new Set(),failed=new Set(),plates=[],partial={};
 let intro=false,waiting=null;
@@ -56,14 +56,14 @@ function progress(){
  const bytes=Object.values(partial).reduce((a,b)=>a+b,0);
  if(phone){
  const filmBytes=Object.keys(partial).filter(n=>n.startsWith('film-')).reduce((v,n)=>v+partial[n],0);
- const fp=Math.floor(100*filmBytes/sizes[3]),tp=Math.min(done.size===10?100:99,Math.floor(100*bytes/total));
+ const fp=Math.floor(100*filmBytes/(sizes[3]+manifest['film-hd.bin'])),tp=Math.min(done.size===10?100:99,Math.floor(100*bytes/total));
  el('filmBar').value=fp;el('totalBar').value=tp;
  el('filmLabel').textContent='历史短片 '+fp+'%';
  el('totalLabel').textContent=(done.size===10?'已载齐 ':('总下载 '+tp+'% · '))+(bytes/1e6).toFixed(1)+' MB';
  el('retry').hidden=!failed.size;
  }
- bar.value=100*bytes/(intro?total:sizes[4]+sizes[19]);
- info.textContent=intro?(done.size===10?'全部素材已就绪 · 走秀《秦淮景》':('序幕已就绪 · 后台加载 '+(bytes/1e6).toFixed(1)+' / 77.6 MB'+(failed.size?' · 部分素材待重试':''))):'正在加载序幕　'+(bytes/1e6).toFixed(1)+' / 3.7 MB';
+ bar.value=100*bytes/(intro?total:manifest['intro-hd.m4a']+sizes[19]);
+ info.textContent=intro?(done.size===10?'全部素材已就绪 · 走秀《秦淮景》':('序幕已就绪 · 后台加载 '+(bytes/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB'+(failed.size?' · 部分素材待重试':''))):'正在加载序幕　'+(bytes/1e6).toFixed(1)+' / 3.7 MB';
 }
 async function read(name,offset,len){
  const id=name+offset;
@@ -84,6 +84,8 @@ async function read(name,offset,len){
 }
 const sum=arr=>arr.reduce((a,b)=>a+b,0);
 async function src(i){
+ const dub=['bridge03.m4a','bridge05.m4a','bridge09.m4a',null,'intro-hd.m4a'][i];
+ if(dub)return URL.createObjectURL((await read(dub,0,manifest[dub])).slice(0,manifest[dub],'audio/mp4'));
  let start=i>=17?17:i>=13?13:0;
  let name=start===17?'scene-b.bin':start===13?'scene-a.bin':'score.bin';
  let offset=sum(sizes.slice(start,i))-(start===0&&i>3?sizes[3]:0);
@@ -100,7 +102,18 @@ async function fetchSection(k){
  if(k===0)await Promise.all([picture(6),audio(tracks[0],4)]);
  else if(k===7){
  for(let i=1;i<=3;i++){let name='film-'+i+'.bin';if(!pieces[i-1])pieces[i-1]=await read(name,0,manifest[name])}
- film.src=URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}));
+ const data=new Uint8Array(await (await read('film-hd.bin',0,manifest['film-hd.bin'])).arrayBuffer());
+ const old=new Uint8Array(await new Blob(pieces).arrayBuffer());
+ const view=new DataView(data.buffer),take=i=>view.getUint32(i,true);
+ const out=new Uint8Array(take(0)),count=take(4);
+ let at=8+count*12,pos=0;
+ for(let i=8;i<8+count*12;i+=12){
+  const gap=take(i),from=take(i+4),len=take(i+8);
+  out.set(data.subarray(at,at+gap),pos);at+=gap;pos+=gap;
+  out.set(old.subarray(from,from+len),pos);pos+=len
+ }
+ out.set(data.subarray(at),pos);
+ film.src=URL.createObjectURL(new Blob([out],{type:'video/mp4'}));
  }else{
  let tasks=[k===8?read('qinhuai.mp3',0,manifest['qinhuai.mp3']).then(b=>{tracks[8].src=URL.createObjectURL(b.slice(0,b.size,'audio/mpeg'))}):audio(tracks[k],k<7?k+4:k+3)];
  if(k===1)tasks.push(picture(0),picture(1),audio(bridgePlayers[0],0));
