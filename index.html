@@ -41,7 +41,7 @@ body.mobile *{box-sizing:border-box;cursor:auto}
 <div class="group"><button id="auto">自动旁白</button><button id="voice">重读旁白</button><button data-cue="-2">回到候场</button></div>
 </div></div>
 <div id="foot"><button id="retry" hidden>重试</button><div><span id="filmLabel">短片 0%</span><progress aria-label="短片下载" max="100" value="0" id="filmBar"></progress></div><div style="flex:1.6"><span id="totalLabel">总下载 0%</span><progress aria-label="总下载" max="100" value="0" id="totalBar"></progress></div></div>
-<section id="boot"><div><small>元旦演出　／　双声朗读版 · MiniMax HD · 剧场版 12</small><h1>金陵十三钗</h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits-hd.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
+<section id="boot"><div><small>元旦演出　／　双声朗读版 · MiniMax HD · 台词提示版 13</small><h1>金陵十三钗</h1><progress id="bar" value="0" max="100"></progress><p id="info" role="status">正在加载序幕，后续场景将在后台下载…</p><button hidden id="begin">进入黑场候场</button><a href="credits-hd.txt" target="_blank" rel="noopener">素材出处与署名</a></div></section>
 <script>
 const el=id=>document.getElementById(id),mobileMode=new URLSearchParams(location.search).get('mode');
 const phone=mobileMode==='preview'||(mobileMode!=='stage'&&(/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse) and (max-width: 900px)').matches||innerWidth<600)&&Math.min(innerWidth,innerHeight)<900);
@@ -789,7 +789,7 @@ function updatePanel(){syncM?.();if(panel&&!panel.closed)syncP?.();
  try{
  pEl('title').textContent=(cue<0?"":pad(cue+1))+'   '+cues[cue][1];
  pEl('following').textContent=cue<18?'下一步  ·  '+cues[cue+1][1]:'已到尾声';
- pEl('hint').textContent=cue<18?cues[cue+1][2]:'保持黑场。按 Home 回到开场。';
+ pEl('hint').textContent='';
  pEl('next').disabled=cue===18;pEl('back').disabled=cue===-2;
  pEl('mute').textContent=on?'总声已开  M':'总声已关  M';
  pEl('mute').className=on?'lit':'';
@@ -808,7 +808,7 @@ function updatePanel(){syncM?.();if(panel&&!panel.closed)syncP?.();
 }
 function showPanel(){
  if(panel&&!panel.closed){panel.focus();return}
- panel=window.open('','_blank','popup=yes,width=940,height=850,resizable=yes');
+ panel=window.open('','_blank','popup=yes,width=1040,height=900,resizable=yes');
  if(!panel)return;
  let d=panel.document;d.open();d.write(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>金陵十三钗 · 后台控屏</title>
  <style>
@@ -830,17 +830,17 @@ function showPanel(){
  pEl('music').onclick=duckTrack;pEl('movie').onclick=()=>jump(14,true);pEl('walk').onclick=()=>jump(15,true);pEl('bow').onclick=()=>jump(16,true);
  pEl('narrate').onclick=narrate;pEl('autoVoice').onclick=autoVoice;pEl('vol').oninput=e=>{volume=Number(e.target.value)/100;levels()};
  pEl('vol').onchange=e=>e.target.blur();
- syncP=mixUI(d,pEl('vol').parentNode);d.addEventListener('keydown',key);updatePanel();mirror()
+ promptP=guide(d,pEl('back').parentNode,false);syncP=mixUI(d,pEl('vol').parentNode);d.addEventListener('keydown',key);updatePanel();mirror()
 }
 function mirror(){
  if(!panel||panel.closed)return;
  try{
- let s=floor(since(now()));pEl('clock').textContent=pad(floor(s/60))+':'+pad(s%60);
+ promptP?.();let s=floor(since(now()));pEl('clock').textContent=pad(floor(s/60))+':'+pad(s%60);
  if(cue===-1){pEl('hint').textContent=s<36?'序幕剩余 '+(36-s)+' 秒。结束后自动保持黑场。按空格可跳过。':'序幕已结束。等演员就位，按空格淡入教堂。'}
- if(cue===10&&s<3)pEl('hint').textContent='叩门进行中 · '+blows.filter(x=>x<=since(now())).length+' / 3　等玉墨走向门口再按空格。';if(cue===14)pEl('hint').textContent=film.ended?'短片已结束。等演员就位，空格开始走秀。':'短片剩余 '+Math.ceil(80-film.currentTime)+' 秒，播完保持黑场。';
+ if(cue===10&&s>=3)pEl('hint').textContent='';if(cue===10&&s<3)pEl('hint').textContent='叩门进行中 · '+blows.filter(x=>x<=since(now())).length+' / 3　等玉墨走向门口再按空格。';if(cue===14)pEl('hint').textContent=film.ended?'短片已结束。等演员就位，空格开始走秀。':'短片剩余 '+Math.ceil(80-film.currentTime)+' 秒，播完保持黑场。';
  if(cue===15){let a=tracks[8],v=floor(a.currentTime);pEl('hint').textContent='《秦淮景》艺伎齐唱 · 陈其钢　'+pad(floor(v/60))+':'+pad(v%60)+' / 01:42　循环播放，空格切全员返场'}
  if(cue===9)pEl('hint').textContent='《秦淮景》现场唱时按 V 收掉配乐，唱完再按 V。按空格叩门。';
- if(activeVoice>=0)pEl('hint').textContent='幕间旁白还剩 '+Math.max(0,bridgeTimes[activeVoice]-bridgePlayers[activeVoice].currentTime).toFixed(1)+' 秒　·　N 停止　·　空格切换并结束朗读';
+ if(activeVoice<0&&bridgeKeys.includes(cue))pEl('hint').textContent='';if(activeVoice>=0)pEl('hint').textContent='幕间旁白还剩 '+Math.max(0,bridgeTimes[activeVoice]-bridgePlayers[activeVoice].currentTime).toFixed(1)+' 秒　·　N 停止　·　空格切换并结束朗读';
  if(issue)pEl('hint').textContent=issue;
  if(waiting!==null)pEl('hint').textContent=done.has(waiting)?'素材已就绪，请再次切换':failed.has(waiting)?'下载失败，请再次切换重试':'正在加载目标场景，请稍后再次切换';
  pEl('clock').title=info.textContent;
@@ -849,11 +849,11 @@ function mirror(){
  }catch{panel=null}
 }
 function phoneTick(){
- if(!phone)return;
+ if(!phone)return;promptM?.();
  const t=floor(since(now())),tm=v=>pad(floor(v/60))+':'+pad(floor(v%60));
  const say=(id,text)=>{if(el(id).textContent!==text)el(id).textContent=text};
  say('timer',tm(t));say('scene',cues[cue][0]+' · '+cues[cue][1]);
- let msg=cue===18?'已到尾声':('下一步 · '+cues[cue+1][1]+'　'+cues[cue+1][2]);
+ let msg='';
  if(cue===-1)msg=t>=36?'序幕结束，等待演员就位。':'序幕还剩 '+(36-t)+' 秒，结束后保持黑场。';
  if(cue===10&&t<3)msg='叩门 '+blows.filter(x=>x<=since(now())).length+' / 3 · 等玉墨走向门口再切换';if(cue===14)msg=film.ended?'短片已结束，点击下一步进入走秀。':'历史短片　'+tm(film.currentTime)+' / 01:20';
  if(cue===15)msg='《秦淮景》艺伎齐唱　'+tm(tracks[8].currentTime)+' / 01:42　下一步切换返场';
@@ -865,6 +865,62 @@ function phoneTick(){
  say(id,state?a:b);el(id).classList.toggle('active',state)}
  el('voice').disabled=!bridgeKeys.includes(cue);el('prev').disabled=cue===-2;el('forward').disabled=cue===18;
 }
+const book=[
+ ['开演口令','主持人退场，灯光就绪','收到开演口令，启动 36 秒序幕','不要在报幕时提前播放。'],
+ ['序幕结束','片名淡出，画面全黑','书娟和三名女学生按住木板时切入','第一句是女学生甲「别让她们下来」。'],
+ ['玉墨 · 画外','「把板子掀开一条缝，上去一个人，看看外面。就一个人。」','听完「就一个人」，跟着掀板动作按','前面木板被顶了一下时先别按。'],
+ ['胖春花','「都少说一句。外头要是进人，咱们是死在一块儿的。」','「一块儿的」说完就按，闷响后全员定住','玉墨的「进去了」在闷响之后。'],
+ ['玉墨 · 低声','「进去了。」','等灯暗、旁白结束，军官准备进门时按','下一句是军官「教堂里，人不少。」'],
+ ['日军军官','「不来，这间屋子，就没有了。」','等军官和最后一名士兵走出院门再按','门关后还有对话。避免旁白抢词，可提前切手动。'],
+ ['孟书娟','「说什么都没用。」','等灯暗、二楼平台就位，再切到天台','前面「我不去」「我也不去」都不要切。'],
+ ['玉墨 · 第一次','「我们去。」','书娟问「活着出去？去哪儿？」后，玉墨答完就按','红菱追问后玉墨会再说一次，第二次不用按。'],
+ ['约翰','「定了就别再商量。时间不够，我去找衣服。」','等灯暗、长桌就位，众人围坐时按','乔治说「我去」时继续保持天台。'],
+ ['玉墨','「我想说，我们不是天生就低人一等的。这句话，说一次就够了。」','等「说一次就够了」说完，按一下熄四支烛','中间有停顿，等她把后半句说完。'],
+ ['换场 · 看动作','只剩一支烛光，女声旁白结束','玉墨站到镜前，开始梳头时按','下一句是书娟「玉墨姐姐。这个给你。」'],
+ ['全体合唱 · 最后一句','「细细呀道道来，唱给诸公听呀。」','最后一个「呀」收音时按一次，自动叩三声','玉墨说「我们唱一遍吧」时可按 V 关闭配乐。唱完再按 V 恢复。'],
+ ['玉墨 · 告别','「躲进地窖，不要出声。等我们走，约翰会带你们出去。活着。」','等「活着」说完，玉墨迈向门口时按','约翰「来了」、玉墨「站好」时先别开门。'],
+ ['约翰 · 轻声','「上帝，你看见了吧。」','看队尾，最后一人完全走出门再按','约翰说完时可能还有人在走。'],
+ ['孟书娟 · 捧起耳环','「我叫孟书娟。你们说的每一句话，我都记着。」','最后一个「着」落下，按一下熄烛','跪下、捧起耳环时先别按。'],
+ ['尾声 · 等黑场','烛光熄灭，舞台全黑','保持黑场，收到放片口令再按','历史短片约 80 秒，播完自动停在黑场。'],
+ ['短片结束','等片尾完全落黑','确认走秀后排站定，再按下播放《秦淮景》','不要在最后一帧字幕出现时抢切。'],
+ ['走秀结束','最后一组走完，返场演员准备好','听到全员返场口令时按','走秀音乐会循环，跟现场走位。'],
+ ['全员返场','最后一位演员到位，全体面向观众','领队发出鞠躬口令时按','片名和致谢会一起浮现。'],
+ ['鞠躬结束','全体鞠躬后起身','收到退场口令时按，声画渐隐 6 秒','只按一次，等待收光。'],
+ ['演出结束','保持黑场','不用再按下一步','确认结束后可用 Home 复位。']
+];
+function guide(doc,anchor,small){
+ const style=doc.createElement('style');
+ style.textContent=`
+ .promptBox{background:#17262a;color:#e6eeee;border:1px solid #345055;border-left:4px solid #8dd2c0;border-radius:7px;padding:12px 15px;margin:10px 0;font:14px/1.48 system-ui,sans-serif;text-align:left}
+ .promptBox .who{display:flex;justify-content:space-between;gap:8px;color:#a5dcce;font-weight:650;flex-wrap:wrap}
+ .promptBox .words{font-size:clamp(19px,2.25vw,27px);font-weight:650;color:#fff;line-height:1.42;margin:7px 0;letter-spacing:.015em}
+ .promptBox .go{color:#ffda9f;font-size:17px;font-weight:650;border-top:1px solid #ffffff20;padding-top:7px}
+ .promptBox .note{color:#becdce;margin-top:4px}
+ .promptBox .dest{font-size:13px;color:#d0e3e1}
+ .mobile .promptBox{padding:9px 10px;margin:6px 0 10px;font-size:12px}
+ .mobile .promptBox .words{font-size:17px;margin:5px 0}
+ .mobile .promptBox .go{font-size:15px}
+ .mobile #notice{min-height:0;margin:4px 0;line-height:1.35}
+ `+(small?'':`section{padding:12px 16px}section #live{width:100%;height:min(20vh,190px);object-fit:contain}section h2{margin-bottom:7px}section #following{display:none}section #hint{min-height:0;margin:5px 0;color:#b9d4de}section .row{margin-top:6px}section .row button{padding:8px 4px}@media(max-height:740px){header{height:40px}main{height:calc(100vh - 40px)}section #live{height:14vh}.promptBox{padding:8px 10px}.promptBox .words{font-size:20px}}`);
+ doc.head.append(style);
+ const box=doc.createElement('div');box.className='promptBox';
+ box.innerHTML='<div class="who"><span></span><span class="dest"></span></div><div class="words"></div><div class="go"></div><div class="note"></div>';
+ anchor.before(box);
+ const [who,dest,words,go,note]=box.querySelectorAll('span,.words,.go,.note');
+ let last='';
+ return ()=>{
+ let [actor,line,how,tip]=book[cue+2],next=cue+1;
+ let mark=next<0?'序幕':next>18?'结束':pad(next+1)+' '+cues[next][1];
+ let elapsed=since(now());
+ let status=black?'临时黑场中 · 先恢复画面':cue===18?(elapsed<6?'收光中，等待全黑':'已结束'):cue===10&&elapsed<1.97?'叩门中 · 请等三声结束':cue===14&&!film.ended?'短片播放中 · 等片尾黑场':cue===-1&&elapsed<36?'序幕播放中 · 等片名淡出':activeVoice>=0?'旁白播放中 · 等朗读结束':'';
+ let id=cue+' '+status;if(id===last)return;last=id;
+ who.textContent=actor;dest.textContent=cue===18?'结束':'下一步 → '+mark;words.textContent=line;
+ go.textContent=status||(cue===18?'保持黑场':(small?'点「下一步」 · ':'空格 · ')+how);
+ note.textContent=status&&cue!==18?how+'。'+tip:tip;
+ }
+}
+let promptP,promptM;
+
 function mixUI(doc,host){
  const row=doc.createElement('div');row.style='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;font-size:13px';
  for(let [title,value,apply] of [['配乐',musicLevel,v=>{musicLevel=v;musicGain()}],['音效',fxLevel,v=>{fxLevel=v;levels()}]]){
@@ -876,7 +932,7 @@ function mixUI(doc,host){
 }
 let syncP,syncM;
 function bindPhone(){
- syncM=mixUI(document,el('gain').parentNode);const list=el('choose');
+ promptM=guide(document,el('choose'),true);syncM=mixUI(document,el('gain').parentNode);const list=el('choose');
  for(let i=-2;i<=18;i++)list.add(new Option((i<0?'':pad(i+1)+'　')+cues[i][0]+' · '+cues[i][1],i));
  list.onchange=()=>{jump(+list.value,true);list.value=cue};
  document.querySelectorAll('[data-cue]').forEach(b=>b.onclick=()=>jump(+b.dataset.cue,true));
